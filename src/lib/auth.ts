@@ -84,3 +84,19 @@ export function safeNext(p: string | null | undefined): string {
   return p && p.startsWith("/") && !p.startsWith("//") ? p : "/";
 }
 export const appUrl = () => (process.env.APP_URL || "http://localhost:3000").replace(/\/$/, "");
+
+/** True only when the app's public URL is on this machine (localhost / 127.0.0.1 / ::1). */
+export function appUrlIsLocal(): boolean {
+  try {
+    const h = new URL(appUrl()).hostname;
+    return h === "localhost" || h === "127.0.0.1" || h === "[::1]" || h.endsWith(".localhost");
+  } catch { return false; }
+}
+
+/**
+ * Showing a sign-in link on the page lets whoever types an email sign in as that person, so it is only
+ * allowed for local testing: no SMTP, an explicit SHOW_DEV_LOGIN_LINK=1, and an APP_URL on localhost.
+ */
+export function devLoginLinksEnabled(): boolean {
+  return !process.env.SMTP_URL && process.env.SHOW_DEV_LOGIN_LINK === "1" && process.env.NODE_ENV !== "production" && appUrlIsLocal();
+}

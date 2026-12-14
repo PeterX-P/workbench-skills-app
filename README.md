@@ -6,13 +6,13 @@ A free, mobile-first web app with three parts: a living, adaptive **AIQ** skills
 
 ```bash
 npm install
-cp .env.example .env.local        # set ADMIN_EMAILS to your email
+cp .env.example .env.local        # set ADMIN_EMAILS to your email, and SHOW_DEV_LOGIN_LINK=1 to sign in without SMTP
 npm run seed -- --reset           # creates data/app.db with the launch content
 npm run dev                       # http://localhost:3000
 npm test                          # scoring, streak and plan-generator unit tests
 ```
 
-Without SMTP, emails (including sign-in links) go to the server console and **Admin › Email outbox**; in dev the sign-in page also shows the link. Cron: `POST /api/cron/weekly` (weekly) and `POST /api/cron/review-reminders` (hourly), header `Authorization: Bearer $CRON_SECRET`.
+Without SMTP, emails go to the server console and **Admin › Email outbox**. Sign-in links are never stored in the outbox. For local testing, set `SHOW_DEV_LOGIN_LINK=1` (only honoured with no `SMTP_URL` and an `APP_URL` on localhost) to see the link on the sign-in page and in the console. Cron: `POST /api/cron/weekly` (weekly) and `POST /api/cron/review-reminders` (hourly), header `Authorization: Bearer $CRON_SECRET`.
 
 Stack: Next.js 16 (App Router) + TypeScript, SQLite (better-sqlite3), plain CSS with light/dark, nodemailer. Custom magic-link and Google OAuth sign-in.
 

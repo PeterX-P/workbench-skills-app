@@ -1,6 +1,6 @@
 import { db } from "./db";
 import { sendEmail, unsubscribeUrl } from "./email";
-import { appUrl } from "./auth";
+import { appUrl, appUrlIsLocal } from "./auth";
 import { APP_NAME, disciplineName } from "./constants";
 import { activePlan, countDueReviews } from "./learning";
 import { localDay, localHour } from "./time";
@@ -9,7 +9,8 @@ type U = { id: string; email: string; discipline: string | null; timezone: strin
 
 export function cronAuthorized(req: Request) {
   const secret = process.env.CRON_SECRET;
-  if (!secret) return process.env.NODE_ENV !== "production";
+  // Without a secret, the cron endpoints only answer during local testing.
+  if (!secret) return process.env.NODE_ENV !== "production" && appUrlIsLocal();
   return req.headers.get("authorization") === `Bearer ${secret}`;
 }
 
