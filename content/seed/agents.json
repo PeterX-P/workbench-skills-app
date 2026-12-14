@@ -24,10 +24,10 @@
     {
      "text": "A colleague built an AI agent that renames about 200 files each week by a fixed pattern (project code, date, revision). It costs money per run and sometimes names files slightly differently. What is the better design?",
      "options": [
-      "A more expensive agent",
-      "A simple script that applies the fixed pattern, so it is free to run and does exactly the same thing every time",
-      "Renaming by hand",
-      "Asking the agent to be consistent"
+      "Switch to a more capable agent model, which follows the naming pattern more consistently",
+      "Replace it with a simple script that applies the fixed pattern the same way every time",
+      "Go back to renaming by hand, since 200 files a week is manageable and avoids per-run costs",
+      "Add stricter instructions and three example names to the agent's prompt so it stays consistent"
      ],
      "correct": 1,
      "explanation": "A fixed rule is a script's job. An agent adds cost and variation where no judgment is needed."
@@ -35,10 +35,10 @@
     {
      "text": "Which task most needs an agent rather than a fixed script?",
      "options": [
-      "Converting all .xls files in a folder to .csv",
-      "Adding a header to 100 text files",
-      "Investigating each customer complaint by looking up the order, the test records and the shipping log, which differ in what is relevant",
-      "Resizing 500 images to the same width"
+      "Converting every .xls file in a project folder to .csv while keeping the same file names and folder structure",
+      "Adding a standard header block with project code and revision to 100 text files",
+      "Investigating each complaint by checking order, test and shipping records as the case needs",
+      "Resizing 500 inspection photos to the same width and renaming them by asset number"
      ],
      "correct": 2,
      "explanation": "When the steps depend on what is found along the way, an agent's ability to choose the next step helps."
@@ -46,10 +46,10 @@
     {
      "text": "What is the main advantage of a script over repeating the same chat each week?",
      "options": [
-      "Scripts are more creative",
-      "A script runs the same steps the same way every time and can be checked once and reused",
-      "Scripts don't need data",
-      "Chat can't read files"
+      "A script can adapt to small changes in the input layout without anyone having to edit it",
+      "A script runs the same steps the same way every time, and can be checked once and reused",
+      "A script needs no test data, because its logic is fixed and visible in the code",
+      "A chat assistant can't read attached files reliably, while a script reads them directly"
      ],
      "correct": 1,
      "explanation": "Repeatability and reviewability are the point. A checked script gives consistent results."
@@ -80,10 +80,10 @@
     {
      "text": "Which record makes an automated weekly report easiest to audit months later?",
      "options": [
-      "The final PDF only",
+      "The final PDF of each week's report, stored in the project folder with the date in its name",
       "For each run: the input files, the script version and the output, stored together",
-      "The chat where the script was written",
-      "A screenshot of the chart"
+      "The chat conversation in which the script was written, exported along with the final script",
+      "A summary log line per run saying the report was produced successfully, with a timestamp"
      ],
      "correct": 1,
      "explanation": "Inputs, code version and output together let anyone reproduce or question any number later."
@@ -91,10 +91,10 @@
     {
      "text": "Your automated report and last month's manual report differ by 3% on one metric. What should you do?",
      "options": [
-      "Adjust the script's output by 3%",
-      "Use the manual number from now on",
-      "Ignore differences under 5%",
-      "Find which records cause the difference and decide which logic is correct, then fix the script or note the definition change"
+      "Scale the script's output by 3% for that metric, so it matches the manual report going forward",
+      "Use the manual report's number for that metric from now on, since it was checked by a person",
+      "Ignore it, since differences under 5% are within normal noise for a monthly operational metric like this one",
+      "Find which records cause the difference, decide which logic is right, and fix the script or definition"
      ],
      "correct": 3,
      "explanation": "A difference is information. Trace it to specific records and fix the logic, not the output."
@@ -102,10 +102,10 @@
     {
      "text": "Why keep the script, its inputs and its outputs together?",
      "options": [
-      "To save disk space",
-      "Because AI tools require it",
-      "So anyone can re-run it and trace any number back to its source",
-      "To make the report longer"
+      "So the report folder stays organized and old runs can be cleared out together each year",
+      "Because most AI coding tools need the inputs next to the script to be able to run it again",
+      "So anyone can re-run it and trace any number in the report back to its source",
+      "So the report can include the full input data as an appendix for readers who want detail"
      ],
      "correct": 2,
      "explanation": "Traceability makes automated reports auditable and maintainable by others."
@@ -138,10 +138,10 @@
     {
      "text": "Your batch script reports '412 of 412 files processed' but you know some files in the folder are empty. What is the most likely problem?",
      "options": [
-      "The empty files were filled in by the AI",
-      "The script treats empty or unreadable files as successes instead of logging them as failures",
-      "The folder count is wrong",
-      "Nothing; empty files are fine"
+      "The AI filled the empty files with estimated values, so they were counted as processed",
+      "The script counts empty or unreadable files as successes instead of logging them as failures",
+      "The folder listing is out of date, and the empty files were added after the script ran",
+      "Nothing: empty files produce no rows, so counting them as processed does no harm"
      ],
      "correct": 1,
      "explanation": "Silent success on bad input hides problems. Scripts should explicitly validate and log each file's outcome."
@@ -149,24 +149,24 @@
     {
      "text": "A batch script's summary says the minimum peak load across all specimens is 0.0 kN. What should you do before using the results table?",
      "options": [
-      "Nothing; some specimens may have had no load",
-      "Find the files that produced 0.0 kN and check them; zero usually means an empty, truncated or misread file that should have been flagged",
-      "Delete those rows",
-      "Round the value up"
+      "Nothing: some specimens may have been mounted but not loaded, which is a valid result",
+      "Find and check the files that gave 0.0 kN; zero usually means an empty or misread file",
+      "Delete the rows with 0.0 kN from the table, since a zero peak load can't be a real result",
+      "Replace each 0.0 kN with the average peak load of the other specimens in the same batch"
      ],
      "correct": 1,
      "explanation": "Implausible summary values are a cheap signal of bad input. Investigate them instead of letting them into the table."
     },
     {
-     "text": "Some files use semicolons as separators and others use commas. What should a good script do?",
+     "text": "A script will combine 300 test files from two labs. One lab reports load in lbf, the other in kN, and each file header states its unit. Where should the conversion happen?",
      "options": [
-      "Assume commas",
-      "Skip the semicolon files without saying so",
-      "Convert them all by hand first",
-      "Detect the format per file, process it correctly, and log which format each file had"
+      "After the run: ask the assistant to convert the lbf rows in the final combined table to kN",
+      "Nowhere: most files are in kN, so treat all values as kN and note the assumption in the report",
+      "In the script, per file, using each header's declared unit; record the source unit and fail on files without one",
+      "By hand: convert the lbf files in a spreadsheet first, then run the script on the cleaned copies of all 300 files"
      ],
-     "correct": 3,
-     "explanation": "Real batches contain variants. Detect, handle and report them so nothing is silently lost."
+     "correct": 2,
+     "explanation": "Converting per file from the declared unit is exact and repeatable, and recording the source unit makes the table auditable. Files with no declared unit should be reported, not guessed. 1 lbf ≈ 4.448 N."
     }
    ]
   },
@@ -192,23 +192,23 @@
    "prerequisites": [],
    "quiz": [
     {
-     "text": "You want an agent to reorganize 3,000 files on a shared drive. Which setup is safest?",
+     "text": "An agent will read 200 emailed supplier quotes and update lead times in the purchasing system. Which setup is safest while still getting the work done?",
      "options": [
-      "Full write access, run overnight",
-      "Read-only access with no way to make changes",
-      "Agent proposes a move list (dry run), a person approves it, then the agent moves files into an archive structure and logs every action",
-      "Let it delete duplicates automatically"
+      "Give it write access to the lead-time field only, and ask it to double-check each value before saving",
+      "Have it write proposed changes to a staging table; a buyer reviews the changed rows and approves the bulk update",
+      "Let it update the live system directly, since buyers will notice and correct any wrong lead times",
+      "Give it read-only access so it can list the quotes it found, and have buyers type in every change by hand"
      ],
-     "correct": 2,
-     "explanation": "A dry run plus approval and logging lets the agent do the work while keeping mistakes reversible."
+     "correct": 1,
+     "explanation": "Staging plus a reviewed diff keeps the speed of automation while making every change visible and reversible before it reaches the live system. Asking the agent to be careful is not a checkpoint; read-only access doesn't do the job."
     },
     {
      "text": "Which agent action most clearly needs human approval every time?",
      "options": [
-      "Reading a drawing",
-      "Sending a message to a client",
-      "Summarizing a log file",
-      "Writing a draft to a working folder"
+      "Reading a released drawing from the document control system to answer a question",
+      "Sending a message to a client about a schedule change on their project",
+      "Summarizing a day of machine log files into a short report in a working folder",
+      "Writing a draft calculation note into a working folder for an engineer to review"
      ],
      "correct": 1,
      "explanation": "External messages can't be taken back. Drafts and reads are reversible or harmless."
@@ -216,10 +216,10 @@
     {
      "text": "An agent needs to look up part data in an ERP system. What access should it get?",
      "options": [
-      "Read-only access to the part data it needs",
-      "Administrator access to the ERP",
-      "The engineer's personal login",
-      "Write access in case it needs it later"
+      "Read-only access to the part data the task needs, through a dedicated account",
+      "Administrator access to the ERP, so it never fails on a permissions error mid-task",
+      "The engineer's personal login, so its actions follow the engineer's existing permissions",
+      "Read and write access to part data, in case later tasks need it to update records"
      ],
      "correct": 0,
      "explanation": "Least privilege: give only the access the task needs."
@@ -251,32 +251,32 @@
     {
      "text": "An AI-written CAD script fails with 'method not found' on a call that looks plausible. What is the most likely cause?",
      "options": [
-      "Your computer is too slow",
-      "The geometry is too complex",
-      "Scripts can't call methods",
+      "The model's licence for your CAD tool has expired, so API calls are being blocked",
+      "The geometry is too complex for the API, so the method is disabled for this part",
+      "The script was run from the wrong folder, so the CAD tool's API library wasn't loaded",
       "The model generated an API call that doesn't exist in your software version"
      ],
      "correct": 3,
      "explanation": "Models often produce plausible but non-existent API calls. Check against your version's documentation."
     },
     {
-     "text": "A parameter sweep of 60 simulation runs finishes much faster than expected. What should you check first?",
+     "text": "An AI-written script builds 40 bracket variants and runs them in your FE tool. Every peak stress comes out about 1,000 times lower than your hand calculation for the baseline bracket. What should you check first?",
      "options": [
-      "Nothing; faster is better",
-      "Whether your licence expired",
-      "Whether the script changed mesh, solver or convergence settings from your baseline",
-      "Whether the results are colorful"
+      "Whether the mesh is too coarse to resolve the stress concentration at the fillet radius",
+      "Whether the script set the model's unit system, since a mm-versus-m default changes every result",
+      "Whether the material's yield strength was entered correctly in the library the script uses",
+      "Whether the solver's convergence tolerance was loosened when the script set up the runs"
      ],
-     "correct": 2,
-     "explanation": "Unexpected speed often means changed settings, which changes the results. Compare with your baseline settings."
+     "correct": 1,
+     "explanation": "A consistent factor of about 1,000 across every variant points to a unit mismatch (geometry in mm read as m, or the reverse), a default that scripts often change silently. Mesh, material and tolerance errors don't produce a clean factor of 1,000."
     },
     {
      "text": "Where should the design parameters for 40 generated variants live?",
      "options": [
-      "Hard-coded in the script",
-      "In a separate table the script reads, so you can review and change them without editing code",
-      "In the AI chat history",
-      "In the file names only"
+      "Hard-coded at the top of the script, so the parameters and the code are kept together",
+      "In a separate table the script reads, so they can be reviewed without editing code",
+      "In the AI chat history, so the reasoning behind each parameter is kept with the values",
+      "Encoded in the output file names, so each model file shows the parameters that made it"
      ],
      "correct": 1,
      "explanation": "A parameter table is reviewable and reusable and keeps the script generic."
@@ -307,32 +307,32 @@
     {
      "text": "A weekly KPI chart has shown the same value for three weeks. No errors were logged. What check would most likely have caught this?",
      "options": [
-      "A freshness check that the newest input date is within the expected period, failing loudly if not",
-      "A spell check",
-      "A larger model",
-      "More colors on the chart"
+      "A freshness check that the newest input date is within the expected period, failing loudly",
+      "A check that the chart rendered without errors and the PDF was emailed to every recipient",
+      "A more capable model in the summary step, which would comment on the unchanged value",
+      "A weekly manual review of the chart's colours, labels and axis ranges before publication"
      ],
      "correct": 0,
      "explanation": "Stale input with no error is a classic silent failure. A freshness check turns it into an alert."
     },
     {
-     "text": "Re-running a failed import doubled last Tuesday's production counts. What design prevents this?",
+     "text": "A supplier changed their export format, and since then about 30% of rows fail to parse. The nightly pipeline kept running and the AI summary still looks normal. Which check would have caught this on the first night?",
      "options": [
-      "Never re-run imports",
-      "Divide by two afterwards",
-      "Run imports only on Mondays",
-      "Tag rows with a run or batch ID and make imports replace that batch instead of appending"
+      "A check that the AI summary is between 200 and 400 words long, so empty summaries are flagged",
+      "A weekly manual review of a few randomly chosen rows from the loaded data by an engineer",
+      "Compare rows read with rows loaded, and fail the run if the rejected share exceeds a set limit",
+      "Ask the AI step to mention in its summary whether anything about the input data looked unusual"
      ],
-     "correct": 3,
-     "explanation": "Idempotent imports keyed by batch make reruns safe."
+     "correct": 2,
+     "explanation": "Row-count reconciliation with a rejection threshold fails loudly the first time parsing breaks. Summary length and the model's own impression don't measure input quality, and a weekly sample is slow and may miss it."
     },
     {
      "text": "Why log the model version and prompt version with each AI output in a pipeline?",
      "options": [
-      "For decoration",
-      "Because the law requires it everywhere",
-      "So you can trace and reproduce a bad output and know which outputs a change affected",
-      "To slow the pipeline down"
+      "So the pipeline's monthly cost can be split across projects by which model they used",
+      "Because regulations require AI outputs to carry version labels in every industry",
+      "So you can trace and reproduce a bad output, and know which outputs a change affected",
+      "So users can see which model wrote each summary and decide how much to trust it"
      ],
      "correct": 2,
      "explanation": "Without versions, you can't tell which outputs came from which setup or reproduce a problem."
@@ -352,10 +352,10 @@
    "topic": "Repeating the same chat every week",
    "text": "Every Friday you paste the same two exports (production counts and downtime minutes) into a chat assistant and ask it to produce the same OEE summary table. It takes 25 minutes, and the format drifts week to week. What is the best improvement?",
    "options": [
-    "Have the AI write a script that reads both exports and produces the table, check it against a week you already did, then run the script weekly",
-    "Write a longer prompt and keep pasting each week",
-    "Build an autonomous agent with web access to do it",
-    "Ask a colleague to do it instead"
+    "Have AI write a script that builds the table from both exports, check it against a past week, run weekly",
+    "Write a longer, more detailed prompt with the exact table layout and keep pasting the exports each Friday",
+    "Build an autonomous agent with web and email access that fetches the exports and posts the summary itself",
+    "Save the chat and continue in the same conversation each week, so the model remembers last week's format"
    ],
    "correct": 0,
    "explanation": "Fixed steps repeated weekly are a script's job. It runs in seconds, gives the same format every time, and is checked once against a known result.",
@@ -372,10 +372,10 @@
    "topic": "Checking an AI-written report script",
    "text": "An AI tool wrote a script that turns the concrete testing lab's monthly export into your 28-day strength compliance report (MPa and psi columns). The output looks professional. What should you do before sending it to the client?",
    "options": [
-    "Send it; the formatting is correct",
-    "Run the script on last month's export and compare every figure with last month's manually prepared report, then investigate any difference",
-    "Ask the AI whether its script has bugs",
-    "Check that the script ran without errors"
+    "Send it: the script ran cleanly on this month's export and the formatting matches the client template",
+    "Run it on last month's export, compare every figure with last month's manual report, and explain any gaps",
+    "Ask the AI tool to review its own script for bugs and fix anything it finds before you send the report",
+    "Check that every MPa value converts to the psi column correctly, since unit columns are the usual weak spot"
    ],
    "correct": 1,
    "explanation": "A clean run and a professional look don't prove the logic is right. Comparing with a known, trusted result finds filter, unit and grouping errors.",
@@ -392,10 +392,10 @@
    "topic": "Processing 500 test-rig CSV files",
    "text": "A test rig produced 500 CSV files, one per run, with time (s), load (kN) and displacement (mm). You need peak load and stiffness for each run in one table. What is the best approach with AI?",
    "options": [
-    "Upload the files to a chat assistant in batches and ask for the peak load in each",
-    "Ask a long-context model to read all 500 files at once and write the table",
-    "Have AI write a script that processes every file, run it on 5 files and check them by hand, then run all 500 with a log of files that fail validation (missing columns, wrong units, empty) and a summary of the results",
-    "Sample 20 files and extrapolate to the rest"
+    "Upload the files to a chat assistant in batches of 20 and ask for peak load and stiffness for each run",
+    "Give all 500 files to a long-context model at once and ask it to write the complete results table",
+    "Have AI write a script; check it on 5 files by hand, then run all 500 with a log of files that fail checks",
+    "Have AI process a random sample of 50 files carefully and use those results to characterize all 500 runs"
    ],
    "correct": 2,
    "explanation": "A script gives exact, repeatable results across all files. Checking a sample first catches logic errors, and logging failures prevents silent gaps in the table.",
@@ -412,10 +412,10 @@
    "topic": "Agent permissions on a shared drive",
    "text": "A colleague gave an AI agent full write access to the team drive and asked it to 'clean up duplicate files'. It deleted several files that were actually different revisions with similar names. Which setup would have prevented this?",
    "options": [
-    "A more detailed prompt explaining revisions",
-    "Use a larger model",
-    "Never use agents on file systems",
-    "Have the agent produce a list of proposed deletions as a dry run, have a person approve it, move rather than delete (to an archive), and log every action"
+    "A more detailed prompt explaining how revisions are named, so the agent can tell them apart from copies",
+    "A larger, more capable model, which would have recognized the revision letters in the file names",
+    "A rule that agents may never touch shared file systems, with clean-ups done by hand instead",
+    "A dry-run list of proposed deletions approved by a person, moving files to an archive and logging all"
    ],
    "correct": 3,
    "explanation": "Irreversible bulk actions need a dry run, human approval and a reversible mechanism. Better prompts help but aren't a safety control.",
@@ -432,10 +432,10 @@
    "topic": "AI-written CAD macro for variants",
    "text": "You ask AI to write a CAD macro that generates 40 sheet-metal bracket variants from a parameter table (flange length 30–90 mm, hole diameter 6.6–11 mm). What is the best way to proceed?",
    "options": [
-    "Run it for one variant, measure the key dimensions in the CAD model, check units and template defaults, then run the rest and spot-check a few",
-    "Run the macro on all 40 variants and send the files to the shop",
-    "Ask the AI to confirm the macro is correct and then run all 40",
-    "Skip the parameter table and hard-code each variant"
+    "Run it for one variant, measure key dimensions and check units and template defaults, then the rest",
+    "Run the macro on all 40 variants, then have the shop flag any part that doesn't fit during assembly",
+    "Ask the AI to review the macro line by line and confirm it is correct, then run all 40 variants",
+    "Hard-code each of the 40 variants in the macro instead of reading a table, so nothing is misread"
    ],
    "correct": 0,
    "explanation": "AI-written CAD code can use the wrong units, templates or API defaults. Validating one variant in the tool before the full run catches these early.",
@@ -452,10 +452,10 @@
    "topic": "Silent skipping of malformed files",
    "text": "Your AI-written script summarizes 1,100 batch records from a reactor (temperatures in °C, pressures in bar(g)). It reports 'Done: 1,100 records' and the average cycle time looks lower than usual. You later learn 140 older records use a different column order. What is the most likely issue and fix?",
    "options": [
-    "The reactor got faster; no fix needed",
-    "The script misread or silently skipped the older format; it should detect the format per file, validate expected columns and value ranges, and log records it couldn't process",
-    "The average should be replaced with the median",
-    "Delete the older records"
+    "The reactor cycle really got shorter after maintenance, so the lower average needs no fix",
+    "The older records were misread or skipped; detect format per file, validate columns and ranges, log rejects",
+    "The mean is sensitive to outliers; report the median cycle time instead so old records don't distort it",
+    "The 140 older records are out of date; delete them from the source so only the current format remains"
    ],
    "correct": 1,
    "explanation": "A 'Done' message with a surprising result is a red flag. Format detection, range validation and an explicit failure log stop silent misreads.",
@@ -472,10 +472,10 @@
    "topic": "Silent failure in a daily pipeline",
    "text": "An automated pipeline builds a daily energy-per-unit dashboard (kWh per part). For two weeks the dashboard looked normal, but the meter export had stopped updating and the pipeline was reusing the last file. Which change would most directly catch this kind of failure?",
    "options": [
-    "Run the pipeline twice a day",
-    "Switch to a more capable AI model",
-    "Add input checks that fail loudly: the newest timestamp must be from the last 24 hours and the row count must be within an expected range; alert a person instead of publishing",
-    "Add a disclaimer to the dashboard"
+    "Run the pipeline twice a day, so a stale meter file is replaced sooner when the export recovers",
+    "Switch the summary step to a more capable model, which is more likely to notice repeated values",
+    "Fail loudly on stale inputs: check the newest timestamp and row count, and alert instead of publishing",
+    "Add a disclaimer to the dashboard that values depend on the meter export and may sometimes lag"
    ],
    "correct": 2,
    "explanation": "Freshness and volume checks on inputs turn silent staleness into an alert. Running more often would just republish stale data.",
@@ -492,10 +492,10 @@
    "topic": "AI-modified simulation settings",
    "text": "You asked an AI coding agent to speed up a batch of 80 finite-element runs. It succeeded: total time dropped from 9 hours to 50 minutes. Peak stresses are now 8–15% lower across most load cases. What should you do?",
    "options": [
-    "Accept the faster runs; lower stress is conservative for the schedule",
-    "Ask the agent whether the results are still valid",
-    "Average the old and new results",
-    "Compare the solver, mesh and element settings to the baseline, and run a mesh-convergence check on a representative case before accepting any results"
+    "Accept the faster runs: lower stresses are within 15%, and the schedule gain is worth it",
+    "Ask the agent to confirm that the results are still valid and explain why the stresses dropped",
+    "Average the old and new peak stresses for each load case and use those averages in the report",
+    "Compare solver, mesh and element settings to the baseline and run a mesh-convergence check first"
    ],
    "correct": 3,
    "explanation": "A large speed-up with systematically lower stresses usually means the model changed, often a coarser mesh or different elements. Lower stress is unconservative, not conservative. Verify settings and convergence.",
@@ -512,10 +512,10 @@
    "topic": "Approval step for external messages",
    "text": "You built an agent that monitors overdue vendor submittals and drafts reminder emails. A manager suggests letting it send emails automatically 'to save time'. Which design is most appropriate?",
    "options": [
-    "Keep drafts in a review queue that a person approves before sending, and let the agent send only after approval; log every sent message",
-    "Let it send automatically since the drafts have been fine so far",
-    "Let it send automatically but only during business hours",
-    "Stop using the agent"
+    "Keep drafts in a review queue that a person approves before sending, and log every sent message",
+    "Let it send automatically, since every draft over the last three months has been approved unchanged",
+    "Let it send automatically during business hours only, so any problem is noticed by staff the same day",
+    "Let it send automatically, but copy the project manager on every email so mistakes are caught"
    ],
    "correct": 0,
    "explanation": "Messages sent outside the organization can't be recalled and carry commercial weight. A human approval step keeps the time savings for drafting while controlling what is sent.",
@@ -532,10 +532,10 @@
    "topic": "Safe reruns of a data pipeline",
    "text": "Your nightly pipeline loads sensor readings from 60 monitoring points into a database and an AI step writes a summary. After a network failure, an engineer re-ran last night's job and the summary reported double the usual number of threshold exceedances. Which design change fixes the root cause?",
    "options": [
-    "Tell engineers not to re-run jobs",
-    "Make the load idempotent: tag each load with a run ID and source-file checksum and replace that run's rows on rerun instead of appending; add a check that rejects duplicate timestamps per point",
-    "Have the AI step divide counts by the number of runs",
-    "Run the job only once a week"
+    "Add a rule to the runbook that engineers must never re-run a failed nightly job without approval",
+    "Tag each load with a run ID and replace that run's rows on rerun, and reject duplicate timestamps",
+    "Have the AI step divide exceedance counts by the number of runs logged for that night",
+    "Run the job weekly instead of nightly, so network failures and reruns happen far less often"
    ],
    "correct": 1,
    "explanation": "Reruns are normal after failures. Idempotent loads and a duplicate check make reruns safe; asking people not to rerun or adjusting the AI summary treats symptoms.",

@@ -39,7 +39,7 @@ export async function sendEmail(opts: { to: string; kind: string; subject: strin
     }
   } else {
     if (!opts.sensitive || devLoginLinksEnabled()) console.log(`\n[email:${opts.kind}] to=${opts.to}\nSubject: ${opts.subject}\n${body}\n`);
-    else console.log(`\n[email:${opts.kind}] to=${opts.to}: not sent (no SMTP configured). Set SHOW_DEV_LOGIN_LINK=1 for local testing.\n`);
+    else console.log(`\n[email:${opts.kind}] to=${opts.to}: not sent (no SMTP configured). For local testing, run the dev server with SHOW_DEV_LOGIN_LINK=1 and a localhost APP_URL.\n`);
   }
   db.prepare("INSERT INTO email_outbox (to_email, kind, subject, body, status, created_at) VALUES (?, ?, ?, ?, ?, ?)")
     .run(opts.to, opts.kind, opts.subject, opts.sensitive ? REDACTED_BODY : body, status, nowIso());

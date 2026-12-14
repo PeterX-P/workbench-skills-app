@@ -85,7 +85,7 @@ export async function saveLesson(_prev: AdminState, form: FormData): Promise<Adm
   const status = g("status") || "draft";
   db.prepare("UPDATE lessons SET status = ?, date_published = CASE WHEN ? = 'active' AND date_published IS NULL THEN ? ELSE date_published END WHERE id = ?").run(status, status, nowIso(), id);
   // Similarity check against all test questions.
-  const warnings = l.quiz.flatMap((q, i) => findSimilarTestQuestions(q.text + " " + q.options.join(" ")).map((s) => `Quiz question ${i + 1} looks like test question ${s.id} (similarity ${s.score.toFixed(2)}). Quiz questions must be new scenarios, not reused or paraphrased test questions.`));
+  const warnings = l.quiz.flatMap((q, i) => findSimilarTestQuestions(q).map((s) => `Quiz question ${i + 1} looks like test question ${s.id} (${s.label}). Quiz questions must be new scenarios, not reused or paraphrased test questions.`));
   revalidatePath("/admin/lessons");
   if (!existing && !warnings.length) redirect(`/admin/lessons/${id}?saved=1`);
   const after = getLesson(id)!;

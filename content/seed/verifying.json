@@ -35,10 +35,10 @@
     {
      "text": "An AI computes a flow velocity of 380 m/s for water in a 100 mm domestic supply line. What should you suspect first?",
      "options": [
-      "The pipe is unusually smooth",
-      "Turbulence",
-      "Nothing; it's plausible",
-      "A unit conversion error, likely in the flow rate or the area"
+      "The pipe is unusually smooth, so friction is low and the velocity can build up",
+      "Turbulence in the line, which makes local velocities much higher than the average",
+      "Nothing: high-pressure mains can drive water this fast through short pipe runs",
+      "A unit conversion error, most likely in the flow rate or the pipe area"
      ],
      "correct": 3,
      "explanation": "Water in supply lines typically moves at a few m/s. A result two orders of magnitude off points to a units error."
@@ -46,10 +46,10 @@
     {
      "text": "What is the most effective instruction to reduce unit errors in AI calculations?",
      "options": [
-      "'Be careful with units.'",
-      "'Give only the final answer.'",
-      "'Write every number with its unit at every step, and convert all inputs to base SI units before substituting.'",
-      "'Use US units.'"
+      "'Be very careful with units, and double-check every conversion before giving the answer.'",
+      "'Give only the final answer in SI units, rounded sensibly, so it is easy to compare.'",
+      "'Write every number with its unit at every step, converting inputs to base SI first.'",
+      "'Work in US customary units throughout, since most engineering data tables use them.'"
      ],
      "correct": 2,
      "explanation": "Explicit units on every step make each conversion visible and checkable."
@@ -78,23 +78,23 @@
    "prerequisites": [],
    "quiz": [
     {
-     "text": "An AI says a 1.5 m long, 50 mm diameter steel bar weighs 230 kg. What is your quick check?",
+     "text": "An assistant says a pump moving 150 gpm of water against 65 ft of total head needs a 300 hp motor. What is the best quick judgment?",
      "options": [
-      "Accept it; steel is heavy",
-      "Volume ≈ π/4 × 0.05² × 1.5 ≈ 0.003 m³; × 7,850 kg/m³ ≈ 23 kg, so the answer is about 10 times too high",
-      "Ask the AI to double-check",
-      "Weigh a bar"
+      "Plausible: pumps need a large margin for starting torque, so 300 hp is a normal choice",
+      "About 100 times too high: hydraulic power ≈ 150 × 65 / 3,960 ≈ 2.5 hp, so about 3–4 hp at the shaft",
+      "About right if the pipe is long, since friction losses scale with length and add to the head",
+      "Too low: water at this flow needs roughly 1 hp per gpm once efficiency losses are included"
      ],
      "correct": 1,
-     "explanation": "A 30-second estimate shows the answer is an order of magnitude off."
+     "explanation": "Water horsepower = gpm × ft of head / 3,960 ≈ 2.5 hp; at about 70% efficiency that is roughly 3.5 hp. The stated 65 ft is already total head, so pipe friction is included. 300 hp is two orders of magnitude off."
     },
     {
      "text": "Which is a limiting-case sanity check?",
      "options": [
-      "Confirming that a heat-loss formula gives zero heat flow when inside and outside temperatures are equal",
-      "Checking the font of the report",
-      "Running the calculation twice",
-      "Counting the decimal places"
+      "Confirming a heat-loss formula gives zero heat flow when inside and outside are equal",
+      "Running the same calculation twice in a new session and checking the results match",
+      "Checking that the result has the same number of significant figures as the inputs",
+      "Comparing the result with the value from a similar project calculated last year"
      ],
      "correct": 0,
      "explanation": "Limiting cases (zero load, equal temperatures, infinite stiffness) should give known results; if not, the formula or setup is wrong."
@@ -102,10 +102,10 @@
     {
      "text": "An AI result has six significant figures. What does that tell you about its accuracy?",
      "options": [
-      "It is very accurate",
-      "It used a better model",
-      "It was computed with code",
-      "Nothing; precision in the display is not evidence of correctness"
+      "It is accurate to about six figures, since the model reports the precision it computed",
+      "The result came from a stronger model, since weaker ones round more aggressively",
+      "It was computed with code rather than estimated, so the arithmetic itself is right",
+      "Nothing: precision in the display is not evidence that the result is correct"
      ],
      "correct": 3,
      "explanation": "Many decimals can make a wrong number look authoritative. Check it like any other."
@@ -136,10 +136,10 @@
     {
      "text": "An AI quotes a requirement in quotation marks and gives a page number in a company design manual. What makes the quote usable?",
      "options": [
-      "The quotation marks",
-      "The page number being plausible",
-      "Opening the manual's current revision at that page and confirming the text and its context yourself",
-      "The AI saying it is confident"
+      "The exact quotation marks, which show the model is quoting rather than paraphrasing",
+      "A page number that falls inside the manual's chapter on that topic, so the citation is plausible",
+      "Opening the current revision at that page and confirming the text and its context yourself",
+      "The model stating that it is confident and that it checked the quote against the manual"
      ],
      "correct": 2,
      "explanation": "Only the source document counts. Quotation marks and page numbers can be generated."
@@ -147,10 +147,10 @@
     {
      "text": "You can't find an AI-cited clause in the document. What is the right conclusion?",
      "options": [
-      "The document must be incomplete",
-      "Treat the citation as fabricated or wrong, note it, and find the real requirement in the document",
-      "Use the AI's value anyway",
-      "Ask the AI for the clause again until it gives one you can find"
+      "The copy of the document you have must be incomplete or an older edition than the AI used",
+      "Treat the citation as fabricated or wrong, note it, and find the real requirement",
+      "Use the AI's value, since the requirement it described sounds like a sensible engineering rule",
+      "Ask the AI for the clause again until it gives a reference you can find in the document"
      ],
      "correct": 1,
      "explanation": "An unfindable citation can't support a design decision. Find the real requirement yourself."
@@ -158,10 +158,10 @@
     {
      "text": "The cited clause exists and the text matches. What else should you check?",
      "options": [
-      "That it's the edition your project is bound to and that it applies to your case (scope, conditions, exceptions)",
-      "Nothing more",
-      "The font of the clause",
-      "How many times the AI cited it"
+      "That it's the edition your project is bound to, and that its scope and conditions fit your case",
+      "Nothing more: if the clause exists and the text matches, the citation has been verified",
+      "Whether other AI tools also cite the same clause, with the same wording, when asked the same question",
+      "Whether the clause is quoted word for word or paraphrased in the AI's answer"
      ],
      "correct": 0,
      "explanation": "A real clause can still be the wrong edition or not apply to your situation."
@@ -194,10 +194,10 @@
     {
      "text": "An AI-written function computes heat-exchanger LMTD. Which test is most valuable?",
      "options": [
-      "A test written by the AI that calls the function and asserts its own output",
-      "Running it once to see it doesn't crash",
-      "Checking that the function has a docstring",
-      "A hand-worked case with known inlet and outlet temperatures, plus a case with equal temperature differences where LMTD should equal that difference"
+      "A unit test written by the AI that calls the function and asserts the output it returns today",
+      "A run on your current exchanger data to confirm the function returns a value without errors",
+      "A review that the function has a clear docstring naming each input and its unit",
+      "A hand-worked case, plus equal end temperature differences, where LMTD equals that difference"
      ],
      "correct": 3,
      "explanation": "Independent expected values and a limiting case test what the code should do."
@@ -205,10 +205,10 @@
     {
      "text": "Why are scaling tests (for example doubling an input) useful?",
      "options": [
-      "They make tests longer",
-      "They test performance",
-      "They check that the result changes the way physics says it should, catching wrong exponents or formulas",
-      "They are required by compilers"
+      "They make the test suite more thorough by multiplying the number of cases it covers",
+      "They measure how the function's run time grows as the input size increases",
+      "They check the result changes as the physics says it should, catching wrong exponents",
+      "They confirm that the function handles large numbers without overflowing"
      ],
      "correct": 2,
      "explanation": "Known scaling laws (linear, squared, fourth power) quickly reveal formula errors."
@@ -216,10 +216,10 @@
     {
      "text": "An AI-written function gives correct results for your three typical inputs. Which additional tests are most likely to find a bug?",
      "options": [
-      "Three more typical inputs",
-      "Edge cases: zero, negative values, empty input and very large values, with expected results you work out yourself",
-      "A test that the function name is spelled correctly",
-      "Running it in a different editor"
+      "Three more typical inputs from recent projects, to confirm the first results weren't luck",
+      "Edge cases (zero, negative, empty and very large inputs) with expected results you work out",
+      "A comparison against the AI's own explanation of what the function should return",
+      "Running the same three inputs in a different environment to rule out setup problems"
      ],
      "correct": 1,
      "explanation": "Bugs cluster at the edges. Typical inputs already passed, so they add little."
@@ -251,9 +251,9 @@
      "text": "An AI computes the temperature rise of an enclosure assuming natural convection, but the enclosure has a running fan. What kind of error is this?",
      "options": [
       "A wrong modelling assumption about the operating condition",
-      "Arithmetic",
-      "Units",
-      "Formatting"
+      "An arithmetic error in the heat-balance step of the calculation",
+      "A unit error between watts and BTU/h in the heat load",
+      "A rounding error from using too few significant figures"
      ],
      "correct": 0,
      "explanation": "The calculation can be internally correct while modelling a different case from the real one."
@@ -261,10 +261,10 @@
     {
      "text": "What is the most effective prompt to expose hidden assumptions?",
      "options": [
-      "'Double-check your math.'",
-      "'Use more decimal places.'",
-      "'Cite a source.'",
-      "'Before calculating, describe the physical model: supports, loads, operating case and what is neglected.'"
+      "'Double-check your math, and recompute each step before giving the final result.'",
+      "'Use more decimal places in every intermediate value, so rounding can't hide an error.'",
+      "'Describe the physical model first: supports, loads, operating case and what is neglected.'",
+      "'Cite a textbook or handbook source for each formula you use in the calculation.'"
      ],
      "correct": 3,
      "explanation": "A plain-language model description lets you compare the AI's problem with your real system."
@@ -272,10 +272,10 @@
     {
      "text": "An AI's stress check passes with plenty of margin. You notice it assumed a static load, but the part sees 10⁷ cycles in service. What should you do?",
      "options": [
-      "Accept the margin; it's large",
-      "Increase the safety factor by 10%",
-      "Treat the check as not applicable and evaluate fatigue with the actual load cycles",
-      "Ask the AI to confirm the static assumption"
+      "Accept the margin: a static check with that much reserve normally covers cyclic loading",
+      "Increase the required safety factor by 10% to allow for cyclic loading, and re-check",
+      "Treat the check as not applicable, and evaluate fatigue with the actual load cycles",
+      "Ask the AI to confirm whether the static assumption was appropriate for this part"
      ],
      "correct": 2,
      "explanation": "A static check doesn't address fatigue. The wrong load case means the margin is irrelevant."
@@ -308,10 +308,10 @@
     {
      "text": "Which check of an AI-produced pressure-drop calculation is most independent?",
      "options": [
-      "Asking the same AI to review its answer",
-      "Recomputing with a different method in a validated tool using flow and fluid properties re-read from the process datasheet",
-      "Asking a second AI the same question with the same inputs",
-      "Reading the answer twice"
+      "Asking the same AI to review its own answer carefully, step by step, for errors",
+      "Recomputing by another method in a validated tool, with inputs re-read from the datasheet",
+      "Asking a second AI tool the same question with the same inputs and comparing results",
+      "Having a colleague read through the AI's answer and confirm the steps look reasonable"
      ],
      "correct": 1,
      "explanation": "Independence means a different method and inputs re-derived from the source."
@@ -320,9 +320,9 @@
      "text": "Two AI tools agree to three significant figures on a load calculation. What does that agreement prove?",
      "options": [
       "Only that they gave the same output; they may share the same wrong input or assumption",
-      "The answer is correct",
-      "That the inputs are correct",
-      "That the units are right"
+      "That the answer is correct, since two independent tools rarely make the same mistake",
+      "That the inputs were read correctly, since both tools would otherwise have disagreed",
+      "That the units were handled correctly, since a unit error would change the digits"
      ],
      "correct": 0,
      "explanation": "Agreement between methods that share inputs or assumptions isn't independent evidence."
@@ -330,10 +330,10 @@
     {
      "text": "For which result is the most independent check most justified?",
      "options": [
-      "A draft meeting agenda",
-      "A summary of a webinar",
-      "The font choice in a report",
-      "A lifting-plan rigging load for a critical lift"
+      "A draft agenda for a design-review meeting with an internal team",
+      "A summary of a vendor webinar on new simulation features",
+      "A first draft of a cover letter for a routine document submittal",
+      "The rigging load in a lifting plan for a critical lift"
      ],
      "correct": 3,
      "explanation": "The independence of the check should scale with the consequences of an error."
@@ -353,10 +353,10 @@
    "topic": "Order-of-magnitude check on a mass",
    "text": "An assistant estimates that a cylindrical storage tank, 1.2 m in diameter and 1.8 m tall, full of water, holds about 204 kg of water. What is the best quick judgment?",
    "options": [
-    "About ten times too low: volume ≈ π/4 × 1.2² × 1.8 ≈ 2.0 m³, so about 2,000 kg",
-    "Plausible; water is light",
-    "About right if the tank is steel",
-    "Can't judge without software"
+    "About ten times too low: π/4 × 1.2² × 1.8 ≈ 2.0 m³, so about 2,000 kg",
+    "Plausible: water is light, and 204 kg is typical for a tank of this size",
+    "About right if the tank wall is steel, since the stated mass includes the shell",
+    "About ten times too high: the volume is nearer 0.2 m³, so about 20 kg"
    ],
    "correct": 0,
    "explanation": "A 30-second estimate (about 2 m³ × 1,000 kg/m³) shows the answer is an order of magnitude off, so the calculation must be traced before anything else.",
@@ -373,10 +373,10 @@
    "topic": "Hidden units error in beam deflection",
    "text": "An assistant checks mid-span deflection of a simply supported steel beam: span L = 6 m, uniform load w = 10 kN/m, E = 200 GPa, I = 8.0×10⁷ mm⁴. It writes:\n(1) δ = 5wL⁴ / (384EI)\n(2) w = 10 kN/m, L = 6 m\n(3) E = 200 GPa = 200×10⁶ kN/m²\n(4) I = 8.0×10⁷ mm⁴ = 8.0×10⁻³ m⁴\n(5) δ = 5 × 10 × 6⁴ / (384 × 200×10⁶ × 8.0×10⁻³) ≈ 1.05×10⁻⁴ m ≈ 0.11 mm, well within L/360 = 16.7 mm.\nWhich step contains the error?",
    "options": [
-    "Step 1: wrong formula for a simply supported beam with uniform load",
-    "Step 3: the conversion of E to kN/m²",
-    "Step 4: the conversion of I to m⁴",
-    "Step 5: the deflection limit L/360"
+    "Step 1: the formula is for a cantilever, not for a simply supported beam with uniform load",
+    "Step 3: 200 GPa is 200×10⁹ kN/m², so E was converted wrongly by a factor of 1,000",
+    "Step 4: the conversion of I from mm⁴ to m⁴",
+    "Step 5: the deflection limit for this span should be L/240, not L/360"
    ],
    "correct": 2,
    "explanation": "1 mm⁴ = 10⁻¹² m⁴, so 8.0×10⁷ mm⁴ = 8.0×10⁻⁵ m⁴, not 8.0×10⁻³ m⁴. With the correct I, δ ≈ 0.0105 m ≈ 10.5 mm, about 100 times larger and much closer to the limit. The formula and the E conversion are correct.",
@@ -394,10 +394,10 @@
    "topic": "Fabricated code citation",
    "text": "While drafting a design note for a pressure-retaining component, an assistant writes: 'Per clause 14.7.3(b) of the pressure-vessel code your project is bound to, the corrosion allowance may be reduced to zero for this service.' The clause number, the sub-clause letter and the wording look authoritative. What should you do?",
    "options": [
-    "Use it; the specific clause number shows the model looked it up",
-    "Open the edition of the code your project is bound to, find the clause and read it in context; if it can't be found or doesn't say this, treat it as fabricated and find the real requirement",
-    "Ask the assistant whether it's sure, and use it if it says yes",
-    "Use it, but add a note that AI wrote it"
+    "Use it: a specific clause number and sub-clause letter show the model looked it up",
+    "Read that clause in the governing edition; if it isn't there or says otherwise, treat it as fabricated",
+    "Ask the assistant whether it is sure about the clause and its wording, and use it if it confirms it twice",
+    "Use it, but add a note in the design file that the clause reference was suggested by AI"
    ],
    "correct": 1,
    "explanation": "In this scenario the clause '14.7.3(b)' is a deliberately fabricated citation: it does not exist. Specific numbering and confident wording are not evidence. Only the governing document itself can support a design decision, and the model's self-assessment is not verification.",
@@ -415,10 +415,10 @@
    "topic": "Viscosity unit error in a Reynolds number",
    "text": "An assistant checks the flow regime for water at about 20 °C flowing at 2 m/s in a 50 mm internal-diameter pipe. It uses ρ = 1,000 kg/m³ and 'μ = 1 (water viscosity is about 1 cP)', computes Re = ρvD/μ = 1,000 × 2 × 0.05 / 1 = 100, and concludes the flow is laminar. What is wrong?",
    "options": [
-    "Nothing; water flow at 2 m/s is laminar",
-    "The density should be in g/cm³",
-    "1 cP = 0.001 Pa·s, so μ should be 0.001 Pa·s; Re ≈ 100,000, which is turbulent",
-    "The diameter should be in mm"
+    "Nothing is wrong: water at 2 m/s in a 50 mm line is laminar, since Re is below 2,300",
+    "The density should be entered as 1 g/cm³, which gives Re ≈ 0.1 and confirms laminar flow",
+    "1 cP is 0.001 Pa·s, so Re ≈ 100,000 and the flow is turbulent",
+    "The outside diameter should be used, which raises Re only slightly, so the flow is still laminar"
    ],
    "correct": 2,
    "explanation": "The viscosity was substituted in cP as if it were Pa·s. With μ = 0.001 Pa·s, Re ≈ 1×10⁵, well into turbulent flow, which changes friction factor and pressure-drop results.",
@@ -435,10 +435,10 @@
    "topic": "Testing an AI-written conversion function",
    "text": "An AI wrote a function that converts transformer nameplate data into per-unit impedance on a common base, for use in a fault study script. It ran without errors on your data. What is the most valuable next step?",
    "options": [
-    "Use it, since it ran without errors",
-    "Ask the AI to write unit tests by calling the function and recording its outputs",
-    "Read the code's comments",
-    "Write a few test cases yourself: one hand-worked conversion, one case where the nameplate base equals the common base (impedance must be unchanged), and invalid inputs such as zero kVA"
+    "Use it in the fault study, since it ran without errors on your real transformer data",
+    "Ask the AI to write unit tests that call the function and record its current outputs",
+    "Read through the code's comments to confirm each step matches the per-unit method",
+    "Write your own tests: a hand-worked case, equal bases (no change), and invalid inputs"
    ],
    "correct": 3,
    "explanation": "Independent expected values, a limiting case with a known answer, and bad-input cases test what the code should do. Tests generated from the function's own outputs only confirm what it currently does.",
@@ -455,10 +455,10 @@
    "topic": "Quick check of a concrete quantity",
    "text": "For a slab-on-grade 100 ft × 60 ft × 10 in thick, an assistant reports a concrete volume of 2,222 yd³. What is the quickest way to judge this, and what is the likely error?",
    "options": [
-    "Rough check: 6,000 ft² × about 0.83 ft ≈ 5,000 ft³ ≈ 185 yd³; the answer is 12 times too high, so the thickness was likely used as 10 ft instead of 10 in",
-    "It looks right; large slabs need a lot of concrete",
-    "It is low; add 10% for waste",
-    "Can't be checked without a takeoff tool"
+    "Quick check: 6,000 ft² × 0.83 ft ≈ 185 yd³, so it's 12× high; 10 in was used as 10 ft",
+    "It looks right: a 6,000 ft² slab needs a lot of concrete, and 2,222 yd³ is in that range",
+    "It is low: add about 10% for waste and over-excavation before ordering concrete",
+    "It can't be judged without running the dimensions through a quantity takeoff tool"
    ],
    "correct": 0,
    "explanation": "100 × 60 × 10 = 60,000 and 60,000 / 27 ≈ 2,222, which is exactly what you get if 10 in is treated as 10 ft. The correct volume is about 185 yd³ before waste. A quick area × thickness estimate catches it.",
@@ -475,10 +475,10 @@
    "topic": "Wrong boundary condition in a thermal calculation",
    "text": "An assistant checks a 30 m straight run of carbon-steel pipe heated from 20 °C to 180 °C. It calculates thermal growth of about 58 mm and concludes 'no stress concern, since the pipe can expand'. Your isometric drawing shows anchors at both ends with no loop or expansion joint. What is the main problem?",
    "options": [
-    "The expansion coefficient is wrong",
-    "The growth calculation is correct, but the assumed boundary condition is wrong: with both ends anchored, the restrained expansion creates large axial stress and anchor loads that must be evaluated",
-    "The length should be in feet",
-    "There is no problem; anchors are designed to move"
+    "The expansion coefficient is wrong: carbon steel grows about 0.12 mm/m per °C, so ≈ 580 mm",
+    "The growth is right, but anchored ends restrain it, so thermal stress and anchor loads must be checked",
+    "The length should have been converted to feet, so the 58 mm figure is about 3 times too small",
+    "There is no problem: pipe anchors are designed to yield slightly and absorb thermal growth of this size"
    ],
    "correct": 1,
    "explanation": "The arithmetic can be right while the model is wrong. Free expansion was assumed, but the real pipe is restrained, so the relevant results are thermal stress and anchor forces, not growth.",
@@ -495,10 +495,10 @@
    "topic": "Checking a quoted clause",
    "text": "An AI review of your design report says: 'The report violates section 22.6.4 of the governing design code, which states: \"Anchorage lengths shall be increased by 30% where...\"' You open the governing edition: chapter 22 exists, but its last section is 22.5, and you find no 30% anchorage increase anywhere nearby. What is the best course of action?",
    "options": [
-    "Assume your copy of the code is out of date and apply the 30% increase",
-    "Ask the AI to quote the clause again and use it if the wording is the same",
-    "Treat the citation as fabricated, record it in the review log, and check the actual anchorage requirements in the governing edition before deciding whether anything needs to change",
-    "Remove the anchorage section from the report"
+    "Assume your copy of the code is out of date, and apply the 30% increase anyway to stay on the safe side",
+    "Ask the AI to quote the clause again, and use it if the wording comes back the same twice",
+    "Treat it as fabricated, log it, and check the real anchorage requirements in the governing edition",
+    "Remove the anchorage section from the report so the reviewer's comment no longer applies"
    ],
    "correct": 2,
    "explanation": "In this scenario section 22.6.4 and its quoted text are deliberately fabricated; they do not exist. A model can repeat a fabricated quote consistently. Record it and base any change on the real requirement in the governing edition.",
@@ -516,10 +516,10 @@
    "topic": "Tests that only confirm the code",
    "text": "A coding agent wrote a function that computes a rolling RMS of accelerometer data in g and 'added 25 unit tests, all passing'. Looking at the tests, you see each expected value was produced by running the function and pasting its output. What is the best assessment?",
    "options": [
-    "Good coverage; 25 passing tests is strong evidence",
-    "Delete the tests because they're useless",
-    "Ask the agent to write 25 more tests the same way",
-    "The tests are regression snapshots, not verification; they can't detect a wrong formula or window. Add independent cases: a constant signal (RMS equals its magnitude), a sine of amplitude A (RMS ≈ A/√2 over whole periods), and window-edge cases"
+    "Good coverage: 25 passing tests are strong evidence the function is correct",
+    "Delete the tests, since tests produced from the function's own output are worthless",
+    "Ask the agent to add 25 more tests the same way, covering a wider range of amplitudes and window lengths",
+    "They're snapshots, not checks: add known cases (constant signal; sine RMS = A/√2) and window edges"
    ],
    "correct": 3,
    "explanation": "Tests derived from the function's own output only check that it doesn't change. Cases with known analytical answers check whether it is right.",
@@ -537,10 +537,10 @@
    "topic": "Independent verification of a critical result",
    "text": "For a critical bracket, an AI-assisted FE model gives a margin of safety of +0.42. You ask a second AI tool to do a hand calculation with the same load and geometry inputs, and it gives +0.39. A colleague says the result is 'verified by two independent methods'. What is the main weakness of that claim?",
    "options": [
-    "Both checks used the same copied inputs, so a wrong load or dimension would be wrong in both; an independent check should re-derive key inputs (loads from the load source, geometry from the drawing) and use a different method",
-    "The two margins differ by 0.03",
-    "Hand calculations are never valid for brackets",
-    "The FE model should have used a finer mesh"
+    "Both used the same copied inputs, so a wrong load or dimension would be wrong in both",
+    "The two margins differ by 0.03, so the methods disagree and neither result can be trusted",
+    "Hand calculations aren't valid for brackets with complex geometry, so it isn't a real check",
+    "The FE model should have used a finer mesh, since +0.42 may be unconservative near the fillet"
    ],
    "correct": 0,
    "explanation": "Agreement between methods that share inputs is not independent evidence about those inputs. For critical parts, re-derive the inputs from their sources and use a genuinely different method.",
