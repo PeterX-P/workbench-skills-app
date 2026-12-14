@@ -1,0 +1,548 @@
+{
+ "lessons": [
+  {
+   "id": "tools-f1",
+   "area": "tools",
+   "level": "foundation",
+   "title": "Match the task to the kind of AI tool",
+   "concept": "Most AI disappointment in engineering comes from using the wrong kind of tool, not from bad prompts. A chat assistant is good at drafting, explaining and restructuring text; a coding agent can read a repository, run code and check its own work; a long-context model can hold an entire specification at once; and a plain spreadsheet or script is still the right tool for exact, repeatable arithmetic. Before you prompt, name the task type: generate text, transform data, compute, search a document, or change code. That one decision usually matters more than which vendor you pick.",
+   "examples": {
+    "general": "Task: turn 40 pages of site-visit notes into a punch list, then total the estimated hours per trade. Split it: a chat assistant extracts the punch items into a table with columns (location, issue, trade, est. hours) and quotes the source sentence for each; the totals are then computed in a spreadsheet, not by the assistant. The assistant does what it is good at (reading messy prose), and the arithmetic stays exact and auditable.",
+    "mechanical": "Task: compare three gearbox vendor quotes and pick one. A chat assistant extracts ratio, rated torque (N·m), service factor, lead time and price from the three PDFs into a table and flags anything missing. The weighted scoring (your weights, your formula) goes in a spreadsheet. If you later want the same comparison every quarter, a small script that calls a model for extraction and writes the table is the next step up.",
+    "electrical": "Task: review 60 pages of protection-relay settings exported as text. A long-context model can read the whole export and list settings that differ between the two feeders, with the line it found each one on. Checking that the pickup currents (A) are consistent with your CT ratios is arithmetic: do it in a spreadsheet or a script you can re-run, using the extracted values.",
+    "civil": "Task: draft the narrative section of a geotechnical summary from borehole logs. A chat assistant is fine for drafting the narrative from your logs and lab results. Bearing capacity and settlement numbers come from your calculation package; paste the results in and ask the assistant to describe them, not to recompute them.",
+    "software": "Task: add input validation to 15 API endpoints. A coding agent that can open the repository, run the test suite and show a diff fits better than pasting files into a chat window, because it can find every endpoint, apply the same pattern and prove the tests still pass.",
+    "chemical": "Task: summarize 25 shift logs to find recurring upsets on a distillation column. A long-context model can read all logs at once and group events with timestamps; any trend analysis of the historian data (temperatures in °C, flows in kg/h) is done in your data tools from the exported values.",
+    "aerospace": "Task: build a requirements traceability table from a 200-page specification. A long-context model extracts each 'shall' statement with its section number into a table; the trace links to test cases are then checked by a script against your test database, not by asking the model whether coverage is complete."
+   },
+   "try_it": "Pick one task from your last week that took more than 30 minutes. Write one line naming its type (generate text, transform data, compute, search documents, change code), then pick the tool type you would hand each part to. Try the AI part in your own tool and note where you had to switch tools.",
+   "pitfalls": [
+    "Asking a chat assistant to do exact multi-step arithmetic in its head and trusting the result.",
+    "Pasting a large codebase into a chat window piece by piece instead of using a tool that can read the repository and run tests.",
+    "Choosing a tool by brand reputation instead of by the type of task."
+   ],
+   "prerequisites": [],
+   "quiz": [
+    {
+     "text": "You have 600 CSV exports from a plant historian and need the timestamps of every pump trip, defined as motor current dropping from above 20 A to below 1 A within 5 seconds. Which approach fits best?",
+     "options": [
+      "Paste the files into a chat assistant a few at a time and ask it to spot the trips",
+      "Ask a long-context model to read one file and guess the pattern for the rest",
+      "Ask a chat assistant how often pumps usually trip",
+      "Have an AI tool write a script that applies the trip rule to every file and outputs a table of timestamps, then check a few hits against the raw data"
+     ],
+     "correct": 3,
+     "explanation": "A precise rule applied to many files is a job for code. The AI writes the script; the script does the exact, repeatable work, and you verify a few results."
+    },
+    {
+     "text": "A technician sends you 300 handwritten-then-typed inspection notes and asks for the number of findings per asset class. What is the best split of work?",
+     "options": [
+      "Ask the chat assistant for the totals directly",
+      "Read all 300 notes yourself because AI cannot read inspection notes",
+      "Have the model extract each finding into a table with an asset class column, then count in a spreadsheet",
+      "Ask the model to estimate the totals and round to the nearest ten"
+     ],
+     "correct": 2,
+     "explanation": "Use the model for what it does well (structuring messy text) and a deterministic tool for counting, so the totals are exact and auditable."
+    },
+    {
+     "text": "Which task is the weakest fit for a general chat assistant used on its own?",
+     "options": [
+      "Drafting a cover email for a design submittal",
+      "Computing the exact sum of 450 line items from a bill of materials",
+      "Rewriting a test procedure into numbered steps",
+      "Explaining the difference between two design options in plain language"
+     ],
+     "correct": 1,
+     "explanation": "Exact arithmetic over many values belongs in a spreadsheet or code. Language models can make silent arithmetic slips, especially over long lists."
+    }
+   ]
+  },
+  {
+   "id": "tools-f2",
+   "area": "tools",
+   "level": "foundation",
+   "title": "Let code do the math",
+   "concept": "Language models generate likely text; they do not run a calculator unless they are given one. For engineering numbers, the reliable pattern is to have the AI write or run code (or a spreadsheet formula) and show the inputs, the formula and the output, so you can check each part. Many assistants can execute code in a sandbox; if yours can't, ask it to write the script and run it yourself. The rule of thumb: if a number will go into a drawing, a report or a purchase, it should come from something you can re-run.",
+   "examples": {
+    "general": "Instead of 'What is the total weight of these 85 items?', ask: 'Write a short Python script that reads this table, multiplies quantity by unit mass (kg), sums the result, and prints the total and the three heaviest line items.' You can read the script in 30 seconds, run it, and get a number you can defend.",
+    "mechanical": "You need bolt preload for 24 bolt sizes using the short-form torque relation T = K·F·d. Ask the assistant to write the formula into a spreadsheet column with K, d (mm) and T (N·m) as inputs and F (kN) as output, rather than to list 24 preloads from memory. Then spot-check one row by hand.",
+    "electrical": "Voltage drop for 30 cable runs: have the assistant write a script that takes length (m), current (A), conductor resistance (Ω/km) and power factor and returns drop in volts and percent. Check one run by hand, then run all 30. A model reciting 30 voltage drops in prose has no audit trail.",
+    "civil": "Converting 200 rows of soil test data from psf to kPa: ask for a spreadsheet formula (1 psf ≈ 0.04788 kPa) applied to the column, not a model-converted table pasted back. Verify a couple of rows against a known conversion.",
+    "software": "Estimating cloud storage cost for a sensor archive over 5 years: have the assistant write a small script with growth rate, compression ratio and price per GB-month as named parameters. You can change the assumptions and re-run instead of re-prompting.",
+    "chemical": "Mass balance closure across 12 units: have the model write the balance as a script that reads stream flows (kg/h) and reports the imbalance per unit, rather than adding the numbers in its reply."
+   },
+   "try_it": "Take a calculation you did recently (any table of numbers with a formula). Ask your AI tool to write a short script or spreadsheet formula for it instead of giving the answer. Run it, and compare with your original result.",
+   "pitfalls": [
+    "Accepting a number in prose with no formula or code behind it.",
+    "Letting the model run the code but not reading the inputs it used, such as a wrong unit or a default it made up.",
+    "Re-prompting for a 'corrected' number instead of fixing the formula."
+   ],
+   "prerequisites": [],
+   "quiz": [
+    {
+     "text": "Your chat assistant cannot run code. You need the second moment of area for 15 built-up steel sections (plate sizes in mm). What is the best request?",
+     "options": [
+      "'Write a spreadsheet layout with the parallel-axis formula, plate dimensions as inputs and I in mm⁴ as output, and show one section worked by hand.'",
+      "'Give me the second moment of area for each of these 15 sections.'",
+      "'Which of these sections is stiffest?'",
+      "'Estimate the second moment of area to two significant figures.'"
+     ],
+     "correct": 0,
+     "explanation": "Without code execution, have the assistant write the formula or script and run it yourself. One hand-worked section lets you confirm the setup."
+    },
+    {
+     "text": "Your assistant can execute Python in a sandbox. What do you still need to check?",
+     "options": [
+      "Nothing; executed code is always right",
+      "Only that the code ran without errors",
+      "Only the number of decimal places",
+      "That the inputs and units it used match your data and that the formula is the one you intended"
+     ],
+     "correct": 3,
+     "explanation": "Code that runs can still compute the wrong thing. Check the inputs, units and formula, then the output."
+    },
+    {
+     "text": "Which request is most likely to give you an auditable result for 60 pipe pressure-drop values?",
+     "options": [
+      "'List the pressure drop for each of these 60 lines.'",
+      "'Estimate roughly which lines have high pressure drop.'",
+      "'Write a function for pressure drop with the inputs and units named, apply it to this table, and show one row worked by hand.'",
+      "'Give me the average pressure drop across all lines.'"
+     ],
+     "correct": 2,
+     "explanation": "Named inputs and units, a re-runnable function and one hand-worked row make the result checkable."
+    }
+   ]
+  },
+  {
+   "id": "tools-p1",
+   "area": "tools",
+   "level": "practitioner",
+   "title": "Trading off cost, speed and accuracy",
+   "concept": "Larger models and slower 'reasoning' modes are usually more accurate on hard problems, but they cost more per task and take longer. For high-volume, well-defined tasks (classification, extraction, reformatting), a smaller, faster model plus a quality check is often the better engineering choice. For low-volume, high-stakes reasoning, pay for the stronger model and still verify. Decide by asking: how many items, how much is one error worth, and how fast does the answer need to be?",
+   "examples": {
+    "general": "Classifying 20,000 customer complaints into 10 categories: run a sample of 200 through both a small and a large model, compare against your own labels, and look at cost and time for the full run. If the small model agrees with you 95% of the time and the large one 97%, the small model plus a manual review of low-confidence items may win.",
+    "mechanical": "Tagging 8,000 field failure reports by failure mode (fatigue, wear, corrosion, overload): a small model in batch is cheap and fast; reserve the larger model for the 5% of reports the small model flags as ambiguous, and spot-check both.",
+    "electrical": "A tool that answers technicians' questions about panel schedules needs replies in a couple of seconds. A smaller model with the right schedules retrieved into its context will often beat a larger, slower model that technicians stop using because it is slow.",
+    "civil": "Extracting rebar schedules from 300 drawing title blocks and tables: a fast model handles the routine sheets. Sheets with revisions clouds or nonstandard tables go to a stronger model, and anything that changes quantities is checked by an engineer.",
+    "software": "Generating commit message drafts for every pull request: a small fast model is plenty. Reviewing a concurrency change in a safety-relevant service: use the strongest model you have and still have a human review it.",
+    "industrial": "Categorizing 12 months of downtime notes from a packaging line by cause: a small model in batch with a 100-item manual audit is usually the right cost and accuracy point."
+   },
+   "try_it": "Pick one repetitive task you could hand to AI. Write down: items per month, cost of one error, and how fast the answer is needed. Then try 20 items on a fast model and the same 20 on a stronger model in your tool, and compare against your own answers.",
+   "pitfalls": [
+    "Defaulting to the most expensive model for every task, which makes large batch jobs slow and costly.",
+    "Choosing a cheap model for a high-stakes judgment because it was 'good enough' on easy examples.",
+    "Comparing models on two or three hand-picked examples instead of a representative sample."
+   ],
+   "prerequisites": [],
+   "quiz": [
+    {
+     "text": "You must reformat 50,000 sensor-maintenance log lines into a fixed JSON schema. Errors are cheap to detect with a schema validator. Which setup is most sensible?",
+     "options": [
+      "Strongest available model on every line",
+      "A small, fast model in batch, validate every output against the schema, and retry failures with a stronger model",
+      "Do it by hand to avoid any AI errors",
+      "A strong model on a random 1% and skip the rest"
+     ],
+     "correct": 1,
+     "explanation": "High volume, well-defined output and cheap automatic checks favor a fast model with validation and escalation of failures."
+    },
+    {
+     "text": "A reviewer asks why you used a slower, more expensive model to check a lifting-lug design note. Which reason is strongest?",
+     "options": [
+      "The task is low-volume and an error is costly, so accuracy matters more than cost or speed",
+      "It writes longer answers",
+      "It is newer",
+      "It uses more tokens, so it must be more thorough"
+     ],
+     "correct": 0,
+     "explanation": "Low volume and high cost of error is exactly where the stronger model is worth paying for. You still verify the result."
+    },
+    {
+     "text": "Your team uses the most capable, slowest model to tidy up meeting minutes, and the monthly bill has become a concern. What is the most sensible change?",
+     "options": [
+      "Stop using AI for minutes entirely",
+      "Keep the expensive model because quality might drop",
+      "Ask the expensive model to write shorter minutes",
+      "Try a faster, cheaper model on a sample of recent minutes, compare the results, and switch if the quality is acceptable"
+     ],
+     "correct": 3,
+     "explanation": "Tidying minutes is a low-stakes, well-defined task. Check a cheaper model on real samples; if quality holds, the savings are free."
+    }
+   ]
+  },
+  {
+   "id": "tools-p2",
+   "area": "tools",
+   "level": "practitioner",
+   "title": "Long documents: whole-document context or retrieval?",
+   "concept": "There are two common ways to get AI to answer questions over large documents: load the whole document into a long-context model, or retrieve the most relevant passages and give only those to the model. Long context is simple and good for questions that need the whole picture, such as 'list every requirement about X'. Retrieval scales to libraries far larger than any context window and is cheaper per question, but it can miss passages that don't match the search. Either way, ask for section or page references so every answer can be checked against the source.",
+   "examples": {
+    "general": "A 350-page contract and the question 'list every clause that creates a reporting obligation': a long-context model reading the whole document is the safer choice, because a keyword search might miss clauses that use different wording. For a library of 2,000 past contracts and the question 'which contracts include liquidated damages?', retrieval is the practical option.",
+    "mechanical": "A 500-page machine specification: to find all requirements that mention vibration limits (mm/s), load the full spec and ask for every requirement with its section number. For a shared archive of 3,000 old design reports, use retrieval, and treat 'not found' as 'not found in what was retrieved'.",
+    "electrical": "Your utility's interconnection requirements document plus 40 addenda: for a full compliance checklist, load the documents and ask for every 'shall' with its reference. For quick questions from a field team about which addendum covers metering, retrieval is faster and cheaper.",
+    "civil": "A project's geotechnical report and specifications: to compile every requirement on compaction (percent of maximum dry density) across both, a long-context pass with references is best. For searching 15 years of past project reports for similar soil conditions, retrieval.",
+    "software": "A 1,200-file monorepo: a coding agent that searches and opens files as needed (a form of retrieval) beats pasting everything. For reviewing one 3,000-line design document for contradictions, a long-context model reading all of it at once is better."
+   },
+   "try_it": "Take a long document you work with (a spec, standard operating procedure or report). Ask your tool a question that needs the whole document, and require section or page references. Spot-check three references against the source.",
+   "pitfalls": [
+    "Treating 'the model didn't find it' as proof that something isn't in the document.",
+    "Using retrieval for 'list every instance' questions, where missed passages matter.",
+    "Accepting answers without section or page references you can check."
+   ],
+   "prerequisites": [],
+   "quiz": [
+    {
+     "text": "Field crews ask short questions every day about a library of 4,000 equipment manuals. Which approach fits best?",
+     "options": [
+      "Load all 4,000 manuals into one long-context prompt for every question",
+      "Train crews to search the PDFs by hand",
+      "Retrieve relevant passages per question and have the model answer with references to the manual and page",
+      "Ask the model to answer from its general knowledge"
+     ],
+     "correct": 2,
+     "explanation": "A large library and many small questions favor retrieval. References let crews check answers in the manual."
+    },
+    {
+     "text": "An assistant answering questions over a 600-page operations manual gives confident answers with no references. What is the most useful change?",
+     "options": [
+      "Ask it to sound less confident",
+      "Require a section or page reference for every answer so each one can be checked against the manual",
+      "Shorten the manual",
+      "Ask the same question twice and compare"
+     ],
+     "correct": 1,
+     "explanation": "References turn an unverifiable answer into one you can check in seconds against the source."
+    },
+    {
+     "text": "A retrieval-based assistant says 'No requirement for drain valves was found.' How should you treat that?",
+     "options": [
+      "As 'not found in the retrieved passages'; check with a different query or a full-document pass if it matters",
+      "As proof the requirement does not exist",
+      "As a sign the document is incomplete",
+      "As a reason to delete the drain valves"
+     ],
+     "correct": 0,
+     "explanation": "Retrieval only sees what it retrieved. Absence in the results is not proof of absence in the document."
+    }
+   ]
+  },
+  {
+   "id": "tools-a1",
+   "area": "tools",
+   "level": "advanced",
+   "title": "Build a small evaluation set from your own work",
+   "concept": "Public benchmarks tell you little about how a model will do on your drawings, your reports or your code. A small evaluation set of 30 to 100 real, representative cases with known correct answers lets you compare models, prompts and settings on the work you actually do. Score it the same way every time, keep it out of your prompts, and re-run it whenever you change model or workflow. Treat small differences with suspicion: on 30 cases, one or two answers is noise.",
+   "examples": {
+    "general": "Collect 40 past requests your team handled, with the accepted final answer for each. Run candidate models or prompts on all 40, score each answer as correct, partially correct or wrong with a written rubric, and keep the results in a sheet with the date and model version you used.",
+    "mechanical": "For automated tolerance-stack checks, assemble 30 past stack-ups with known worst-case and RSS results (mm). Run each model setup on all 30 and score whether the result is within 0.01 mm and whether it named the right critical dimensions.",
+    "electrical": "For a schematic-review assistant, collect 50 past design-review findings, such as a missing pull-up or a wrong fuse rating, with the schematic excerpt. Measure how many each setup catches and how many false alarms it raises.",
+    "civil": "For drafting RFI responses, pick 40 closed RFIs with the engineer's final answer. Have two reviewers grade drafts blind against the final answers using a simple rubric: technically correct, complete, cites the right drawing or spec section.",
+    "software": "For a code-review bot, take 60 merged pull requests where reviewers found real bugs, plus 40 clean ones. Measure bugs found and false positives for each model setup before rolling it out."
+   },
+   "try_it": "Write down 10 real cases from your recent work with the answer you know is right. Run them through your current AI setup and score them. Keep the file: it is the start of your evaluation set.",
+   "pitfalls": [
+    "Building the set only from easy cases, so every model looks good.",
+    "Changing the rubric between runs, so scores aren't comparable.",
+    "Declaring a winner from a 1–2 case difference on a small set."
+   ],
+   "prerequisites": [],
+   "quiz": [
+    {
+     "text": "You built a 40-case evaluation set last spring for a drafting assistant. The vendor has since updated the model behind the same product name. What should you do?",
+     "options": [
+      "Nothing; the product name didn't change",
+      "Rebuild the evaluation set from scratch",
+      "Ask the vendor whether it got better",
+      "Re-run your evaluation set on the updated model and compare with your earlier results before relying on it"
+     ],
+     "correct": 3,
+     "explanation": "Models behind the same name change. Re-running a fixed evaluation set tells you whether your workflow got better, worse or stayed the same."
+    },
+    {
+     "text": "Which set of cases makes the most useful evaluation for a design-review assistant?",
+     "options": [
+      "Ten textbook examples with clean data",
+      "The examples shown in the vendor's marketing",
+      "A representative mix of real past reviews, including messy and tricky ones, with known findings",
+      "Whatever cases the model handles well"
+     ],
+     "correct": 2,
+     "explanation": "An evaluation set must look like your real work, including hard cases, or it will flatter every model."
+    },
+    {
+     "text": "A teammate adds the evaluation cases and their answers into the system prompt 'to help the model'. What is the problem?",
+     "options": [
+      "Prompts get too long",
+      "The evaluation no longer measures anything, because the model has seen the answers",
+      "Nothing; this improves accuracy",
+      "It only matters for coding tasks"
+     ],
+     "correct": 1,
+     "explanation": "Evaluation cases must stay out of the prompt, or the score measures memorization of the answers instead of performance."
+    }
+   ]
+  },
+  {
+   "id": "tools-a2",
+   "area": "tools",
+   "level": "advanced",
+   "title": "Route work across models",
+   "concept": "Mature AI workflows rarely use a single model. A common pattern sends every item to a fast, cheap model first and escalates only uncertain or high-stakes items to a stronger model or a human. Routing needs a signal you can trust (schema validation, agreement between two runs, a rule such as 'anything over $10,000 goes to a human'), not the model's self-reported confidence alone. Measure the whole route with your evaluation set: overall accuracy, cost per item and how many items reach a human.",
+   "examples": {
+    "general": "Invoice coding: a small model codes every invoice. Items where two runs disagree, the vendor is new, or the amount exceeds a threshold go to a stronger model, and the remaining doubtful ones to a person. Track the share of items that reach each stage every month.",
+    "mechanical": "Drawing change-request triage: a fast model sorts requests into 'cosmetic', 'dimension change' or 'material change'. Anything touching material or a critical dimension skips straight to an engineer, regardless of the model's label.",
+    "electrical": "Alarm-log summarization for a substation: the fast model summarizes routine shifts. Shifts with protection trips or alarms above a severity level are summarized by a stronger model and always read by an engineer.",
+    "civil": "Daily construction reports: a fast model extracts weather, crew counts and delays. Any mention of safety incidents or structural concerns is routed to a person, whatever the model says about its confidence.",
+    "software": "Support tickets: a small model labels and drafts replies for common issues. Tickets mentioning data loss, security or billing go to a stronger model for a draft and always to a human before sending."
+   },
+   "try_it": "Sketch a two-stage route for a repetitive task you have: what the fast model does, what signal sends an item up, and what always goes to a human. Try the escalation signal on 10 real items.",
+   "pitfalls": [
+    "Using the model's own 'I am 95% confident' as the only routing signal.",
+    "Not measuring how many items escalate, so costs drift upward unnoticed.",
+    "Letting safety-relevant items be handled by the cheapest stage because they looked routine."
+   ],
+   "prerequisites": [
+    "tools-a1"
+   ],
+   "quiz": [
+    {
+     "text": "In your invoice workflow, anything over $50,000 must go to a person. The fast model extracted an amount of $5,000 from an invoice that actually says $50,000, so it skipped review. What is the best fix?",
+     "options": [
+      "Validate extracted amounts against a second source, such as the purchase order total or a second independent extraction, before applying the threshold",
+      "Lower the threshold to $5,000",
+      "Ask the model to be more careful with zeros",
+      "Send every invoice to a person"
+     ],
+     "correct": 0,
+     "explanation": "A routing rule is only as good as its input. Cross-checking the critical field against an independent source stops one extraction error from bypassing review."
+    },
+    {
+     "text": "After three months, 45% of items in your two-stage workflow are escalating to the expensive model. What should you do first?",
+     "options": [
+      "Remove the escalation stage to save money",
+      "Switch everything to the expensive model",
+      "Ignore it if accuracy is fine",
+      "Look at what is escalating and why, then adjust the fast stage or the escalation rule and re-run your evaluation set"
+     ],
+     "correct": 3,
+     "explanation": "A rising escalation rate is a signal to investigate. Fix the cause, then confirm with the evaluation set."
+    },
+    {
+     "text": "Where should a rule like 'any report mentioning a structural crack goes to an engineer' sit in a routing design?",
+     "options": [
+      "After the strong model approves it",
+      "Only if the fast model is unsure",
+      "As a hard rule that applies regardless of what any model decides",
+      "Nowhere; models handle this"
+     ],
+     "correct": 2,
+     "explanation": "Safety-relevant triggers should be hard rules that no model can override."
+    }
+   ]
+  }
+ ],
+ "questions": [
+  {
+   "id": "q-tools-01",
+   "area": "tools",
+   "difficulty": -1.8,
+   "disciplines": [
+    "mechanical",
+    "industrial"
+   ],
+   "topic": "Exact arithmetic over many values",
+   "text": "You have a bill of materials with 140 line items, each with a quantity and a unit mass in kg. You need the total assembly mass for a shipping quote. A colleague pastes the table into a chat assistant and asks 'What's the total mass?' The assistant replies '1,284.7 kg'. What is the best next step?",
+   "options": [
+    "Compute the total with a spreadsheet formula or a script over the same table and compare",
+    "Use 1,284.7 kg; the assistant read every row",
+    "Ask the assistant again and use the answer if it matches",
+    "Round up to 1,300 kg to cover any error"
+   ],
+   "correct": 0,
+   "explanation": "Summing 140 products is exact arithmetic. A chat reply has no audit trail and can contain silent slips; asking twice is not verification. A spreadsheet or script gives a number you can re-run and defend.",
+   "linked_lesson_id": "tools-f2"
+  },
+  {
+   "id": "q-tools-02",
+   "area": "tools",
+   "difficulty": -1.2,
+   "disciplines": [
+    "electrical",
+    "general"
+   ],
+   "topic": "Picking a tool type for a summary",
+   "text": "After a 90-minute design review of a switchgear lineup, you have four pages of rough notes. You want a clean list of action items with owners and due dates to send to the team. Which tool fits best?",
+   "options": [
+    "A coding agent connected to your repository",
+    "A chat assistant, asking it to extract action items into a table with owner and due date and to flag any item with no owner",
+    "A spreadsheet formula",
+    "A model fine-tuned on electrical standards"
+   ],
+   "correct": 1,
+   "explanation": "Restructuring messy notes into a table is a text transformation, which is exactly what a chat assistant is good at. Asking it to flag missing owners makes gaps visible instead of invented.",
+   "linked_lesson_id": "tools-f1"
+  },
+  {
+   "id": "q-tools-03",
+   "area": "tools",
+   "difficulty": -0.8,
+   "disciplines": [
+    "chemical",
+    "civil"
+   ],
+   "topic": "Finding every requirement in a long spec",
+   "text": "You must list every requirement about corrosion allowance in a 420-page project specification for a process plant. Some requirements say 'corrosion allowance', others 'CA', and others describe added wall thickness without naming it. Which approach is most reliable?",
+   "options": [
+    "Keyword search for 'corrosion allowance' and copy the hits",
+    "Ask a chat assistant from general knowledge what corrosion allowance is usually required",
+    "Load the whole specification into a long-context model, ask for every requirement on added wall thickness for corrosion under any wording with section numbers, then spot-check the references",
+    "Retrieve the top three passages for 'corrosion allowance' and summarize them"
+   ],
+   "correct": 2,
+   "explanation": "'Find every instance' questions with varied wording need the whole document in view. Keyword search and top-k retrieval can miss passages; section references make the result checkable.",
+   "linked_lesson_id": "tools-p2"
+  },
+  {
+   "id": "q-tools-04",
+   "area": "tools",
+   "difficulty": -0.4,
+   "disciplines": [
+    "software"
+   ],
+   "topic": "Multi-file code change",
+   "text": "You need to replace a deprecated logging call that appears across a 20-module Python service, keep behavior identical, and be confident nothing broke. The service has a decent test suite. Which approach fits best?",
+   "options": [
+    "Paste each module into a chat assistant and paste back the edited version",
+    "Ask a chat assistant for a regex and run it across the repository without review",
+    "Ask a long-context model to describe the change in prose and do it by hand later",
+    "Use a coding agent that can search the repository, make the edits as a reviewable diff, and run the test suite"
+   ],
+   "correct": 3,
+   "explanation": "A repository-aware coding agent can find every occurrence, apply the change consistently, and run the tests. You review a diff, not 20 pasted files.",
+   "linked_lesson_id": "tools-f1"
+  },
+  {
+   "id": "q-tools-05",
+   "area": "tools",
+   "difficulty": 0.0,
+   "disciplines": [
+    "industrial",
+    "mechanical"
+   ],
+   "topic": "High-volume classification cost",
+   "text": "You want to classify 12,000 maintenance work orders from a stamping plant into 8 failure categories, once a month. You labeled 200 by hand. On those 200, a small fast model agrees with you 94% of the time and the largest available model 96%; the large model costs about 15 times more per item and is much slower. Misclassified work orders are only used for monthly trend charts. Which choice is most sensible?",
+   "options": [
+    "Use the small model in batch, review the items it marks as ambiguous, and re-audit a sample each month",
+    "Use the largest model on everything; accuracy matters most",
+    "Classify all 12,000 by hand",
+    "Use the small model on a random 10% and extrapolate"
+   ],
+   "correct": 0,
+   "explanation": "High volume, low cost per error and a two-point accuracy gap favor the fast model plus targeted review. A monthly sample audit catches drift.",
+   "linked_lesson_id": "tools-p1"
+  },
+  {
+   "id": "q-tools-06",
+   "area": "tools",
+   "difficulty": 0.3,
+   "disciplines": [
+    "chemical",
+    "civil",
+    "mechanical"
+   ],
+   "topic": "Bulk unit conversion",
+   "text": "A supplier sends a 300-row table of insulation thermal conductivities in BTU·in/(h·ft²·°F). Your heat-loss model needs W/(m·K). What is the most reliable way to use AI here?",
+   "options": [
+    "Ask the assistant to return the converted 300-row table",
+    "Ask the assistant for the conversion factor and a spreadsheet formula, apply it to the column, and check two rows by hand (1 BTU·in/(h·ft²·°F) ≈ 0.1442 W/(m·K))",
+    "Ask the assistant to convert the first 10 rows and extrapolate",
+    "Convert only the rows you think matter"
+   ],
+   "correct": 1,
+   "explanation": "A single verified factor applied by formula is exact and auditable. A model rewriting 300 numbers can introduce silent transcription or arithmetic errors.",
+   "linked_lesson_id": "tools-f2"
+  },
+  {
+   "id": "q-tools-07",
+   "area": "tools",
+   "difficulty": 0.7,
+   "disciplines": [
+    "aerospace",
+    "mechanical"
+   ],
+   "topic": "Choosing a model with your own cases",
+   "text": "Your team wants to use AI to draft first-pass answers to supplier deviation requests on machined aerospace parts. Two candidate models both score well on public benchmarks. What is the best way to choose?",
+   "options": [
+    "Pick the one with the higher public benchmark score",
+    "Ask each model which one is better at deviation requests",
+    "Build a set of 30–50 past deviation requests with the dispositions your engineers actually gave, run both models with the same prompt, and score them against a written rubric",
+    "Try each on two recent requests and go with your impression"
+   ],
+   "correct": 2,
+   "explanation": "Public benchmarks don't measure your task. A representative set of your own past cases, scored with a fixed rubric, does.",
+   "linked_lesson_id": "tools-a1"
+  },
+  {
+   "id": "q-tools-08",
+   "area": "tools",
+   "difficulty": 1.1,
+   "disciplines": [
+    "electrical",
+    "industrial"
+   ],
+   "topic": "Latency for a shop-floor assistant",
+   "text": "You are building an assistant that answers maintenance technicians' questions about panel and wiring diagrams on the shop floor, from a tablet. In a pilot, technicians stopped using a large, slow model whose answers took 25–40 seconds. Which change is most likely to make the tool useful without giving up accuracy?",
+   "options": [
+    "Keep the large model and tell technicians to wait",
+    "Remove the reference requirement to make answers shorter",
+    "Switch to the largest model with a longer reasoning setting",
+    "Use a faster model, retrieve the relevant diagram pages and notes into its context for each question, require page references, and measure accuracy on a set of real technician questions"
+   ],
+   "correct": 3,
+   "explanation": "For an interactive tool, speed is part of usefulness. A faster model with good retrieval and references is often both quick and accurate, and you confirm that on real questions instead of assuming.",
+   "linked_lesson_id": "tools-p1"
+  },
+  {
+   "id": "q-tools-09",
+   "area": "tools",
+   "difficulty": 1.5,
+   "disciplines": [
+    "civil",
+    "software"
+   ],
+   "topic": "Routing between models",
+   "text": "You process about 2,000 daily site reports per month with a fast model that extracts weather, crew counts, delays and incidents into a fixed schema. Occasionally the output is wrong. Which escalation rule is the best design?",
+   "options": [
+    "Escalate items that fail schema or range checks or where two runs disagree, and always send any mention of a safety incident or structural concern to a person",
+    "Escalate items where the fast model reports confidence below 80%",
+    "Escalate a random 5% of items",
+    "Escalate nothing; spot-check monthly"
+   ],
+   "correct": 0,
+   "explanation": "Objective checks and run-to-run disagreement are more reliable signals than self-reported confidence. Safety-relevant content should be a hard rule to a human, not a model decision.",
+   "linked_lesson_id": "tools-a2"
+  },
+  {
+   "id": "q-tools-10",
+   "area": "tools",
+   "difficulty": 1.9,
+   "disciplines": [
+    "aerospace",
+    "mechanical"
+   ],
+   "topic": "Reading a small evaluation result",
+   "text": "On 25 past stress-check summaries, model A matches the engineer's final conclusion in 23 cases and model B in 22. Model B costs about one fifth as much. Your manager wants to standardize on model A 'because it scored higher'. What is the best response?",
+   "options": [
+    "Agree; 92% beats 88%",
+    "Point out that one case out of 25 is within noise, review what each model got wrong and what those errors would cost, and extend the evaluation set before deciding",
+    "Choose model B because it is cheaper, without further checks",
+    "Average the two models' answers in production"
+   ],
+   "correct": 1,
+   "explanation": "A one-case difference on 25 items is not evidence of a real difference. The kind of errors and their cost matter more, and a larger set would reduce the noise.",
+   "linked_lesson_id": "tools-a1"
+  }
+ ]
+}

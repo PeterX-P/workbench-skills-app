@@ -1,0 +1,59 @@
+# Workbench (working name): AI skills for engineers
+
+A free, mobile-first web app with three parts: a living, adaptive **AIQ** skills test (0–100, date-stamped), a personal learning plan of 5-minute lessons with spaced review, and a community use-case library. "Workbench" is a placeholder brand set by `NEXT_PUBLIC_APP_NAME`; "AIQ" is only the name of the score.
+
+## Run it
+
+```bash
+npm install
+cp .env.example .env.local        # set ADMIN_EMAILS to your email
+npm run seed -- --reset           # creates data/app.db with the launch content
+npm run dev                       # http://localhost:3000
+npm test                          # scoring, streak and plan-generator unit tests
+```
+
+Without SMTP, emails (including sign-in links) go to the server console and **Admin › Email outbox**; in dev the sign-in page also shows the link. Cron: `POST /api/cron/weekly` (weekly) and `POST /api/cron/review-reminders` (hourly), header `Authorization: Bearer $CRON_SECRET`.
+
+Stack: Next.js 16 (App Router) + TypeScript, SQLite (better-sqlite3), plain CSS with light/dark, nodemailer. Custom magic-link and Google OAuth sign-in.
+
+## Where things live
+
+| Concern | File |
+|---|---|
+| Schema | `src/lib/schema.sql` |
+| Scoring (Rasch, grid EAP, selection, conversion) — the one swappable module | `src/lib/scoring.ts` |
+| Test engine (stateless next-question, scoring, persistence) | `src/lib/test-engine.ts` |
+| Freshness, new topics, history | `src/lib/scores.ts` |
+| Plan generator, mastery, spaced review, retake offers | `src/lib/learning.ts` |
+| Streaks | `src/lib/streak.ts` |
+| Content import, validation, standards detection, similarity check | `src/lib/content.ts` |
+| Releases, publish blockers, monthly email | `src/lib/releases.ts` |
+| Library, spam limits | `src/lib/library.ts` |
+| Metrics | `src/lib/metrics.ts` |
+| Seed content (JSON, also importable from Admin › Import) | `content/seed/*.json` |
+
+## Build summary and assumptions, by step
+
+**1. Data model and admin import.** All content is structured data in SQLite. Admin can create/edit/retire questions and lessons (with per-discipline examples, quizzes, prerequisites) and bulk import JSON (all-or-nothing validation). Activating a question without a live linked lesson is blocked. Anything mentioning a real code or standard body is auto-flagged `needs_review`; flagged items stay out of the live bank until approved in the review queue. Saving or importing a lesson quiz runs a text-similarity check against every test question and warns on look-alikes.
+*Assumptions:* added a short `topic` field to questions (used in "Because you missed: …" and "new topics"). "Live" = status active **and** not needs_review. Editing content bumps its version and re-runs the standards check.
+
+**2. Test engine and scoring.** Rasch model, grid EAP over −3…+3 (step 0.05), prior N(0, 1.5), SE = posterior SD, score = clamp(round(50 + 16.67θ)), SE in points stored. Selection: unseen first, then seen >60 days ago (least recent first), closest difficulty to θ, never repeated in a test. Full test = 20 questions, 3–4 per area, interleaved with no area twice in a row. Every response is logged with question version, difficulty at the time and time taken.
+*Assumptions:* the server is stateless; the browser keeps answers in local storage and sends them each step (so anonymous progress survives sign-in). Retakes select from a prior centred on the previous θ but score with a fresh N(0, 1.5) prior.
+
+**3. Results and history.** Overall + six area bars with uncertainty brackets, a table view, "as of Month Year", freshness badges (Current / Aging / Stale by number of releases since), levels, missed questions with explanations and lesson links, the weakest-areas line, "Start my learning plan", score history line chart, and an opt-in shareable score card. Anonymous results are attached to the account on sign-in (within 7 days).
+
+**4. Lessons, plan, review, retakes.** Lesson flow: concept → discipline example (general fallback) → Try it (with "Save as use-case draft") → pitfalls → 3–4 question check (pass ≥3; fail shows explanations then recap and retry). Plan generator follows the spec's priority order, ~40% weakest area, max two in a row per area, prerequisites, fallbacks and the short-plan message. Spaced review at +1, +3, +7 days with a 3-question warm-up; wrong review resets to step 1. Retake offered when all lessons at the current level are mastered, 5+ lessons mastered since the last test, or new topics exist. Retake results show "about the same" when the change is under the larger SE.
+*Assumptions:* to reach ~40% when only two current-level lessons exist in the weakest area, next-level lessons in that area are added. The launch release is the baseline and isn't tagged "new this month".
+
+**5. Progress and streaks.** Per area: level, mastered/total at level, score + freshness, history chart. Streak counts active days in the user's time zone; one missed day per rolling 7 is forgiven, a second resets it; today isn't counted as missed until it's over.
+
+**6. Use-case library and moderation.** Structured template with both required checkboxes and the redaction reminder; "Tried it — worked/didn't work" reactions; threaded comments (post authors can mark comments helpful, which feeds public profiles); filters, search, sort; "May be outdated" after 6 months; up to 3 related posts on each lesson. Report button on posts and comments, admin moderation queue, first 2 posts held, no links for accounts <24 h, 5 posts / 30 comments per day.
+
+**7. "What changed", releases, emails.** Releases bundle questions, lessons, retirements and the post. Preview shows the post as users see it plus new/retired items; publishing is blocked by needs_review items, unfilled `[placeholders]`, or questions whose lesson won't be live. Publishing activates content, inserts new lessons near the front of active plans and sends the monthly email. Weekly digest and review reminder (sent from 5 pm local time, only when reviews are due and the user hasn't visited that day). One-click unsubscribe on every email.
+
+**8. Metrics.** WAU (8 weeks), week-4 retention by signup cohort, % who posted, retake rate after each release, lesson pass rates (and first-try), plan completion, average change per area retake, per-question accuracy with too easy / too hard / possibly broken flags (≥20 responses), and bank health by difficulty band with the share of active users with <5 unseen questions left.
+
+**Seed content.** 60 questions (10 per area, difficulty −1.9…+2.0, every discipline tagged ≥13 times, SI and US units), 36 lessons (2 per area per level, examples for general, mechanical, electrical, civil and software at minimum), 6 example posts, and the December 2026 "What changed" post as a template with placeholders in a draft release. Tools are described generically. The two fabricated-citation questions (`q-verifying-03`, `q-verifying-08`) name no real standard, state in the explanation that the clause is fabricated, and are flagged needs_review. No other seed item names a real code or standard.
+
+## Not built (out of scope)
+Payments, native apps, DMs, feeds, following, public score leaderboards, AI grading of written answers.

@@ -1,0 +1,549 @@
+{
+ "lessons": [
+  {
+   "id": "workflow-f1",
+   "area": "workflow",
+   "level": "foundation",
+   "title": "Hand off the drafting, keep the judgment",
+   "concept": "AI is strongest at the parts of engineering work that are laborious but easy to check: first drafts, reformatting, summarizing, extracting, writing boilerplate code. It is weakest, and you are accountable, where the work is a judgment with consequences: accepting a deviation, signing a calculation, deciding a safety question. A useful rule: hand AI the tasks where checking the output is much faster than producing it, and keep the decisions where you'd need to redo the work to check it.",
+   "examples": {
+    "general": "Good hand-offs: first draft of a procedure from your notes, a summary of 30 pages of meeting minutes, a table extracted from a PDF. Keep: approving the procedure, deciding which risks to accept, signing off.",
+    "mechanical": "Let AI draft the test plan structure for a new valve from a past plan and the requirements list. Keep the choice of acceptance criteria and the decision on whether the test results pass.",
+    "electrical": "Let AI draft the cable schedule descriptions and check consistency between the schedule and the one-line diagram. Keep the protection philosophy and the coordination decisions.",
+    "civil": "Let AI draft responses to routine RFIs that point to existing details. Keep decisions that change the design, and the engineer-of-record's sign-off.",
+    "software": "Let AI write boilerplate, tests for well-specified functions and migration scripts. Keep architecture decisions and the review of security-relevant changes."
+   },
+   "try_it": "List ten tasks from your last two weeks. Mark each one: 'checking is much faster than doing' (hand off) or 'checking means redoing' (keep). Try handing off one task from the first group.",
+   "pitfalls": [
+    "Handing off decisions you are accountable for because the AI sounded sure.",
+    "Keeping laborious drafting work out of habit when checking it would be quick.",
+    "Forgetting that you own the result either way."
+   ],
+   "prerequisites": [],
+   "quiz": [
+    {
+     "text": "Which task is the best candidate to hand to AI?",
+     "options": [
+      "Turning your inspection notes into a formatted first-draft report that you will review",
+      "Deciding whether a cracked weld can stay in service",
+      "Approving a design change",
+      "Signing a pressure test certificate"
+     ],
+     "correct": 0,
+     "explanation": "Formatting notes into a draft is laborious and easy to check. The others are accountable judgments."
+    },
+    {
+     "text": "What makes a task a good fit for AI assistance?",
+     "options": [
+      "It's important",
+      "It involves numbers",
+      "It's new to you",
+      "Checking the output is much faster than producing it yourself"
+     ],
+     "correct": 3,
+     "explanation": "When checking is fast, you keep quality under control and still save time."
+    },
+    {
+     "text": "An AI-drafted calculation package goes out under your name with an error. Who is accountable?",
+     "options": [
+      "The AI vendor",
+      "Nobody",
+      "You, as the engineer who issued it",
+      "The person who installed the tool"
+     ],
+     "correct": 2,
+     "explanation": "Responsibility for issued work stays with the engineer, whatever tools were used."
+    }
+   ]
+  },
+  {
+   "id": "workflow-f2",
+   "area": "workflow",
+   "level": "foundation",
+   "title": "Measure the time saved honestly",
+   "concept": "AI feels fast because the first draft appears in seconds, but the real cost includes writing the prompt, gathering context, reviewing, fixing errors and reworking anything that slipped through. To know whether a workflow pays off, time the whole task, before and after, over several instances, not just the generation step. Include review time and any rework found later. A workflow that saves 30% reliably is valuable; one that 'saves 90%' until an error costs a day is not.",
+   "examples": {
+    "general": "Before: writing a monthly report took 4 h. After: prompt and context 20 min, generation 2 min, review and fixes 70 min, so about 1.5 h. Real saving: about 2.5 h, not 'the report writes itself'.",
+    "mechanical": "Drafting a design-review summary used to take 3 h. With AI, it takes 1 h including review, but one summary in five needs a 1 h correction later. Average: about 1.2 h, a real but smaller saving than it first appeared.",
+    "electrical": "Checking a 200-line cable schedule by hand took 5 h. An AI-assisted check flags issues in 20 min, and verifying the flags takes 1 h. Saving about 3.5 h, if the false-negative rate is acceptable, which you measure by seeding known errors.",
+    "civil": "Writing RFI responses: average 50 min each by hand across 10 recent RFIs; 20 min each with AI including review across the next 10. Ten instances each side gives a believable number.",
+    "software": "A coding agent writes a feature in 2 h of your time instead of 6, but code review by a colleague takes 1 h longer because the diff is larger. Count the colleague's time too."
+   },
+   "try_it": "Pick one AI-assisted task you now do. Time the whole thing (prompting, review, fixes) for the next three instances and compare with your best estimate of how long it took before.",
+   "pitfalls": [
+    "Counting only the generation time.",
+    "Comparing one good AI instance with an average manual one.",
+    "Ignoring rework that shows up later."
+   ],
+   "prerequisites": [],
+   "quiz": [
+    {
+     "text": "Over 10 reports, AI-assisted drafting averaged 70 min each including review, versus 160 min by hand. Two of the 10 later needed a 3 h correction each. What is the average time saved per report?",
+     "options": [
+      "90 min",
+      "About 54 min",
+      "About 126 min",
+      "Nothing"
+     ],
+     "correct": 1,
+     "explanation": "Saving before rework is 160 − 70 = 90 min. The rework adds 6 h spread over 10 reports, or 36 min each, so the real saving is about 54 min per report."
+    },
+    {
+     "text": "Which measurement gives the most trustworthy estimate of time saved?",
+     "options": [
+      "Whole-task times over several instances before and after, including review and rework",
+      "Your best single AI-assisted instance",
+      "The vendor's estimate",
+      "How fast the AI responds"
+     ],
+     "correct": 0,
+     "explanation": "Several full instances on each side average out good and bad days and include hidden costs."
+    },
+    {
+     "text": "An AI-assisted workflow is fast but one output in ten needs a half-day correction later. What should you do?",
+     "options": [
+      "Ignore it; it's only 10%",
+      "Stop using AI completely",
+      "Hide the corrections",
+      "Include the rework in your time estimate and look for a check that catches those errors earlier"
+     ],
+     "correct": 3,
+     "explanation": "Rework is a real cost. Measure it and add a check that moves error detection earlier."
+    }
+   ]
+  },
+  {
+   "id": "workflow-p1",
+   "area": "workflow",
+   "level": "practitioner",
+   "title": "Make a good result repeatable",
+   "concept": "A great AI result that depends on one person's ad hoc prompting is luck, not a workflow. To make it repeatable, write down the inputs (which files, which data, in what form), the prompt or template, the tool and settings, the checks you do, and what 'done' looks like. Then have someone else run it on a new case. Where they get different or worse results is exactly where your workflow description is incomplete.",
+   "examples": {
+    "general": "A one-page workflow card: purpose; inputs and where to get them; the prompt template; tool and account; review checklist; known failure modes; owner; last tested date.",
+    "mechanical": "A workflow card for 'supplier first-article report summary': inputs are the FAI report PDF and the drawing's characteristic list; the template asks for a table of characteristics with nominal, tolerance, measured and pass/fail; the reviewer checks every 'fail' and three random 'pass' rows against the PDF.",
+    "electrical": "A workflow card for 'monthly protection test summary': inputs are the test-set exports and the settings database extract; checks include matching every relay tag with the asset list.",
+    "civil": "A workflow card for 'daily site report': inputs are the foreman's notes, the weather record and photos; the review checks quantities and any safety mention against the source notes.",
+    "software": "A workflow card for 'release notes': inputs are the merged pull requests since the last tag; the check confirms every breaking change is listed. A new team member runs it once to test the card."
+   },
+   "try_it": "Write a one-page workflow card for an AI-assisted task you do well. Ask a colleague to run it on a new case without your help, and note where they got stuck.",
+   "pitfalls": [
+    "Relying on context that lives only in your head or chat history.",
+    "No written review step, so quality depends on who runs it.",
+    "Never testing the workflow with someone else."
+   ],
+   "prerequisites": [
+    "workflow-f1"
+   ],
+   "quiz": [
+    {
+     "text": "Your AI-assisted summary workflow works well for you but poorly for a colleague. What's the most likely cause?",
+     "options": [
+      "Your colleague is less skilled",
+      "The AI prefers you",
+      "Important inputs, context or checks you use aren't written down in the workflow",
+      "Different keyboards"
+     ],
+     "correct": 2,
+     "explanation": "Hidden steps and context are the usual reason a workflow doesn't transfer."
+    },
+    {
+     "text": "Which item belongs on a workflow card for an AI-assisted task?",
+     "options": [
+      "Your chat history",
+      "The review checklist and known failure modes",
+      "The AI vendor's logo",
+      "Your personal notes on unrelated tasks"
+     ],
+     "correct": 1,
+     "explanation": "The review checklist and known failure modes are what keep quality consistent across people."
+    },
+    {
+     "text": "What's the best test of whether a workflow is repeatable?",
+     "options": [
+      "Someone else runs it on a new case using only the written card",
+      "You run it again yourself",
+      "You ask the AI if it's repeatable",
+      "It worked once"
+     ],
+     "correct": 0,
+     "explanation": "A different person on a new case reveals missing steps."
+    }
+   ]
+  },
+  {
+   "id": "workflow-p2",
+   "area": "workflow",
+   "level": "practitioner",
+   "title": "Put the human check where errors live",
+   "concept": "Reviewing AI output is a skill. Polished prose and tidy tables invite skimming, and reviewers tend to approve what looks right, a pattern often called automation bias. Effective review focuses on the places errors actually occur for that task: numbers copied from sources, units, pass/fail decisions, names and references, and anything with safety or commercial consequences. Use a short checklist, trace a sample back to the source, and occasionally seed a known error to confirm the review catches it.",
+   "examples": {
+    "general": "For AI-drafted reports: check every number against its source for a random sample of 5 items, every conclusion against the data, and every reference. Don't spend review time on wording unless it changes meaning.",
+    "mechanical": "For AI-summarized inspection reports: check all 'fail' items and a random sample of 'pass' items against the measured values; check units on every dimension.",
+    "electrical": "For AI-extracted relay settings: compare every pickup and time-dial value to the source file for a random 20% sample, and all of them for critical feeders.",
+    "civil": "For AI-drafted daily reports: check quantities placed, any safety mention and any delay cause against the foreman's notes.",
+    "software": "For AI-written code: review tests and edge cases first, then the logic. Look hardest at error handling, security boundaries and anything touching data deletion."
+   },
+   "try_it": "Write a five-item review checklist for an AI-assisted task you do, focused on where errors actually occurred in the past. Use it on the next three outputs.",
+   "pitfalls": [
+    "Spending review time polishing wording while numbers go unchecked.",
+    "Approving output because it looks professional.",
+    "Never testing whether the review would catch a real error."
+   ],
+   "prerequisites": [],
+   "quiz": [
+    {
+     "text": "Your team reviews AI-drafted test reports but an error slipped through: a measured value was transposed (48.3 became 43.8). What change to the review most directly addresses this?",
+     "options": [
+      "Read the report more slowly",
+      "Ask the AI to be more careful",
+      "Use a different font",
+      "Add a step that traces a sample of reported values back to the raw test data"
+     ],
+     "correct": 3,
+     "explanation": "Tracing values to the source catches transcription errors; reading the report alone can't."
+    },
+    {
+     "text": "What is 'automation bias'?",
+     "options": [
+      "AI preferring certain topics",
+      "Bias in training data",
+      "The tendency of people to over-trust and under-check output from automated systems",
+      "A type of sensor error"
+     ],
+     "correct": 2,
+     "explanation": "Polished automated output invites approval without real checking."
+    },
+    {
+     "text": "Why occasionally seed a known error into material before review?",
+     "options": [
+      "To trick colleagues",
+      "To confirm the review process actually catches the kind of error that matters",
+      "To slow down work",
+      "Because AI requires it"
+     ],
+     "correct": 1,
+     "explanation": "A seeded error tests the review itself, not just the output."
+    }
+   ]
+  },
+  {
+   "id": "workflow-a1",
+   "area": "workflow",
+   "level": "advanced",
+   "title": "From pilot to business case",
+   "concept": "A credible business case for an AI workflow comes from a measured pilot, not from a demo. Measure the whole task time before and after across enough instances, the error and rework rate, the setup and maintenance effort (templates, scripts, evaluation sets, updates when models change) and how many people actually adopt it. Then decide with the full picture, including tasks where the honest answer is 'not worth automating': rare, high-stakes tasks with expensive setup often fall there.",
+   "examples": {
+    "general": "A pilot over 6 weeks with 4 engineers: average 2.1 h saved per report, 1 in 12 reports needed rework averaging 1.5 h, setup took 30 h and upkeep is about 2 h a month. With 40 reports a month, the payback is clear. With 3 a month, it isn't.",
+    "mechanical": "Automating FMEA first drafts saves 5 h per new product, but the team launches only 4 products a year and the setup plus validation would take 60 h. The team keeps a lightweight prompt template instead of building a pipeline.",
+    "electrical": "An AI-assisted check of panel schedules saves 3 h per panel across 200 panels a year and catches errors that used to reach site. The case includes 40 h of setup and an evaluation set refreshed each quarter.",
+    "civil": "AI-drafted RFI responses save 25 min each across 600 RFIs a year. Engineers' review time stays, and the case counts it.",
+    "software": "A coding agent for dependency upgrades saves about 3 days per quarter, but review load moves to senior engineers. The case shows both the saving and the shifted workload."
+   },
+   "try_it": "For one AI workflow you use or are considering, write the business case in five lines: frequency per month, time saved per instance (measured), rework rate and cost, setup and upkeep hours, and your conclusion.",
+   "pitfalls": [
+    "Building a case from a demo or a single good instance.",
+    "Ignoring setup and upkeep, especially re-validation when models change.",
+    "Assuming everyone on the team will adopt the workflow."
+   ],
+   "prerequisites": [
+    "workflow-f2"
+   ],
+   "quiz": [
+    {
+     "text": "A demo shows a report drafted in 2 minutes instead of 3 hours. What is the biggest gap in using that as a business case?",
+     "options": [
+      "It ignores review, rework, setup and upkeep time, and it's a single instance",
+      "The demo was too short",
+      "The report was too long",
+      "Nothing; it's convincing"
+     ],
+     "correct": 0,
+     "explanation": "A business case needs whole-task times over many instances plus setup and upkeep."
+    },
+    {
+     "text": "Which cost is most often forgotten in AI workflow business cases?",
+     "options": [
+      "Electricity for the laptop",
+      "Office rent",
+      "Coffee",
+      "Re-validating templates and scripts when the underlying model or tool changes"
+     ],
+     "correct": 3,
+     "explanation": "Models and tools change; workflows need upkeep and re-validation."
+    },
+    {
+     "text": "A pilot saves 30 min per instance on a task done twice a year, and setup took 25 h. What's the reasonable conclusion?",
+     "options": [
+      "Roll it out company-wide",
+      "Do the task more often",
+      "It doesn't pay back on time alone; keep it only if it has other benefits, such as fewer errors",
+      "Double the setup effort"
+     ],
+     "correct": 2,
+     "explanation": "1 h a year saved won't recover 25 h of setup. Frequency drives payback."
+    }
+   ]
+  },
+  {
+   "id": "workflow-a2",
+   "area": "workflow",
+   "level": "advanced",
+   "title": "Rolling a workflow out to a team",
+   "concept": "A workflow that works for one engineer often fails when it is mandated for twenty. Successful rollouts start with a small group who use it on real work, a written workflow card and review checklist, a shared place for prompts and templates, and a simple way to report problems. Measure adoption and quality, not just usage, and keep a named owner who updates the workflow when tools change. Expect to adapt it for different disciplines and project types.",
+   "examples": {
+    "general": "Phase 1: three volunteers use the workflow for a month and log time and issues. Phase 2: refine the card and template, then train the next ten users with real examples. The owner reviews the issue log monthly.",
+    "mechanical": "A drawing-check assistant is rolled out first to the fixtures team, whose drawings are simplest, and then to the castings team after adding casting-specific checks to the checklist.",
+    "electrical": "A cable-schedule checking workflow starts with one project. The team finds the template fails on a client's different schedule format, adds a format check, then expands.",
+    "civil": "An RFI-drafting workflow is offered, not mandated. Adoption is tracked with a simple count of drafts used, and the most-used templates get improved first.",
+    "software": "A pull-request summary bot is enabled for two repositories first. A feedback reaction on each summary feeds a weekly review before enabling it for all repositories."
+   },
+   "try_it": "Pick an AI workflow you'd like your team to use. Write down: the pilot group, how you'll measure time and quality, where templates will live, how people report problems, and who owns it.",
+   "pitfalls": [
+    "Mandating a tool before it has worked for a small group on real work.",
+    "No owner, so templates rot when tools change.",
+    "Measuring how often a tool is opened instead of whether it saves time without adding errors."
+   ],
+   "prerequisites": [
+    "workflow-p1"
+   ],
+   "quiz": [
+    {
+     "text": "Leadership wants every engineer to use a new AI drafting workflow from Monday. What is the strongest recommendation?",
+     "options": [
+      "Agree and send a memo",
+      "Pilot it with a small group on real work, measure time and quality, refine the card and template, then expand with training",
+      "Refuse to use AI",
+      "Let each person figure it out"
+     ],
+     "correct": 1,
+     "explanation": "Small, measured pilots find the problems before they affect everyone."
+    },
+    {
+     "text": "Which metric best shows that a rolled-out workflow is working?",
+     "options": [
+      "Measured time saved per task with a stable or lower error rate",
+      "Number of times the tool was opened",
+      "Number of prompts written",
+      "Length of the outputs"
+     ],
+     "correct": 0,
+     "explanation": "Usage counts don't show value. Time saved without more errors does."
+    },
+    {
+     "text": "Why give a workflow a named owner?",
+     "options": [
+      "For blame",
+      "Because AI requires one",
+      "To approve every use",
+      "So templates, checklists and validations are kept current as tools and needs change"
+     ],
+     "correct": 3,
+     "explanation": "Without an owner, workflows decay as models, tools and projects change."
+    }
+   ]
+  }
+ ],
+ "questions": [
+  {
+   "id": "q-workflow-01",
+   "area": "workflow",
+   "difficulty": -1.5,
+   "disciplines": [
+    "civil",
+    "general"
+   ],
+   "topic": "What to keep in your own hands",
+   "text": "You are the engineer of record on a small structural retrofit. Which task should stay with you rather than be handed to AI?",
+   "options": [
+    "Formatting the calculation package table of contents",
+    "Drafting the cover letter that transmits the package",
+    "Converting your hand-written notes into typed text",
+    "Deciding whether the existing connections are adequate and signing the calculations"
+   ],
+   "correct": 3,
+   "explanation": "Adequacy decisions and sign-off are accountable engineering judgments. AI can help draft and format, but you own the decisions and the seal.",
+   "linked_lesson_id": "workflow-f1"
+  },
+  {
+   "id": "q-workflow-02",
+   "area": "workflow",
+   "difficulty": -0.9,
+   "disciplines": [
+    "electrical",
+    "industrial"
+   ],
+   "topic": "Counting review time in savings",
+   "text": "Writing a commissioning report used to take you 3 h. With AI, you spend 15 min gathering inputs and prompting, the draft appears in 1 min, and you spend 1 h 30 min checking and correcting it. Your manager wants to report '95% time saved'. What is the more accurate figure?",
+   "options": [
+    "About 40%: 3 h before vs about 1 h 46 min after, a saving of about 1 h 14 min",
+    "95%, since generation took 1 minute",
+    "0%, since you still had to review",
+    "About 50%"
+   ],
+   "correct": 0,
+   "explanation": "The whole task counts: 15 + 1 + 90 = 106 min after, versus 180 min before. That is a saving of 74 min, about 40%. A real gain, but far from 95%, because review is part of the work.",
+   "linked_lesson_id": "workflow-f2"
+  },
+  {
+   "id": "q-workflow-03",
+   "area": "workflow",
+   "difficulty": -0.5,
+   "disciplines": [
+    "aerospace",
+    "mechanical"
+   ],
+   "topic": "A good task to hand off",
+   "text": "You're preparing for a qualification test campaign on a new actuator. Which task is the best fit to hand to AI first?",
+   "options": [
+    "Deciding whether a test anomaly invalidates the test",
+    "Drafting the test procedure's structure and standard sections from a past procedure and the requirements list, for you to review",
+    "Approving deviations from the test specification",
+    "Deciding the pass/fail criteria"
+   ],
+   "correct": 1,
+   "explanation": "Drafting from a template and requirements is laborious and quick to check. The other options are accountable decisions.",
+   "linked_lesson_id": "workflow-f1"
+  },
+  {
+   "id": "q-workflow-04",
+   "area": "workflow",
+   "difficulty": -0.1,
+   "disciplines": [
+    "chemical",
+    "industrial"
+   ],
+   "topic": "A workflow only one person can run",
+   "text": "A process engineer gets excellent AI-drafted shift-handover summaries from the DCS alarm logs. When she goes on leave, colleagues try the same tool and get poor results. What is the most useful fix for the long term?",
+   "options": [
+    "Tell colleagues to try harder",
+    "Wait until she returns",
+    "Write a workflow card with the exact inputs (which exports, which time window), the prompt template, the tool and account, the review checklist and known failure modes, then have a colleague run it on a new case",
+    "Switch to a more powerful model"
+   ],
+   "correct": 2,
+   "explanation": "Her results depend on steps and context that aren't written down. A workflow card captures them, and a test run by someone else shows what's still missing.",
+   "linked_lesson_id": "workflow-p1"
+  },
+  {
+   "id": "q-workflow-05",
+   "area": "workflow",
+   "difficulty": 0.3,
+   "disciplines": [
+    "civil",
+    "industrial"
+   ],
+   "topic": "Where to focus review effort",
+   "text": "An AI tool drafts 40 entries per week for a site inspection log from inspectors' notes and photos: location, item, measured value (for example cover depth in mm), pass/fail and comments. You have 30 minutes a week to review. Where should most of that time go?",
+   "options": [
+    "Improving the wording of comments",
+    "Reading every entry once quickly",
+    "Checking the formatting matches the template",
+    "Checking every 'fail' and a random sample of 'pass' entries against the source notes, focusing on measured values, units and the pass/fail call"
+   ],
+   "correct": 3,
+   "explanation": "Errors that matter are in values, units and pass/fail decisions. Targeted tracing to the source catches them; skimming polished text doesn't.",
+   "linked_lesson_id": "workflow-p2"
+  },
+  {
+   "id": "q-workflow-06",
+   "area": "workflow",
+   "difficulty": 0.7,
+   "disciplines": [
+    "software",
+    "electrical"
+   ],
+   "topic": "A fair before-and-after measurement",
+   "text": "You want to know whether AI assistance speeds up writing firmware unit tests on your team. Which measurement plan is most credible?",
+   "options": [
+    "Record whole-task time (including review and fixes) for comparable modules over several weeks with and without AI, and track defects found later in the tested code",
+    "Time one AI-assisted session on an easy module and compare with your memory of the old way",
+    "Count the number of tests written per hour",
+    "Ask the team how they feel about it"
+   ],
+   "correct": 0,
+   "explanation": "Comparable tasks, several instances, whole-task time and downstream defects give a believable picture. Single instances, raw output counts and impressions don't.",
+   "linked_lesson_id": "workflow-f2"
+  },
+  {
+   "id": "q-workflow-07",
+   "area": "workflow",
+   "difficulty": 1.0,
+   "disciplines": [
+    "mechanical",
+    "chemical"
+   ],
+   "topic": "Building the case from a pilot",
+   "text": "A 6-week pilot of AI-drafted design-review minutes with two engineers saved an average of 50 min per review, with one review in ten needing a 1 h correction. You hold about 30 reviews a month. Setup took 20 h and you estimate 3 h a month of upkeep. Which conclusion is best supported?",
+   "options": [
+    "It saves 25 h a month, ignore the rest",
+    "Net of rework (about 3 h a month) and upkeep (3 h a month), it saves roughly 19 h a month and repays setup within the first two months; expand with continued measurement",
+    "It isn't worth it because of the corrections",
+    "It will save 50 min on every review forever"
+   ],
+   "correct": 1,
+   "explanation": "30 × 50 min ≈ 25 h; minus about 3 × 1 h of rework and 3 h of upkeep ≈ 19 h a month, so 20 h of setup pays back quickly. Keep measuring, because model and process changes can shift the numbers.",
+   "linked_lesson_id": "workflow-a1"
+  },
+  {
+   "id": "q-workflow-08",
+   "area": "workflow",
+   "difficulty": 1.4,
+   "disciplines": [
+    "aerospace",
+    "software"
+   ],
+   "topic": "Reviewers approving polished errors",
+   "text": "After six months of AI-drafted test reports, an audit finds three reports where reviewers approved incorrect conclusions that contradicted the attached data. Reviewers say the reports 'looked thorough'. Which change most directly addresses the cause?",
+   "options": [
+    "Make the AI write shorter reports",
+    "Replace reviewers with a second AI",
+    "Give reviewers a checklist that requires tracing each conclusion to specific data, and periodically seed a known error to confirm the review catches it",
+    "Add a disclaimer saying AI was used"
+   ],
+   "correct": 2,
+   "explanation": "This is automation bias: polished output got approved without real checking. A traceability checklist and seeded errors make the review effective and measurable.",
+   "linked_lesson_id": "workflow-p2"
+  },
+  {
+   "id": "q-workflow-09",
+   "area": "workflow",
+   "difficulty": 1.7,
+   "disciplines": [
+    "electrical",
+    "civil"
+   ],
+   "topic": "Rolling out to a large team",
+   "text": "Your AI-assisted specification-review workflow saves you about 4 h per project. Your director wants all 45 engineers in the division using it next month. What is the best plan?",
+   "options": [
+    "Send the prompt to everyone and mandate its use",
+    "Keep it to yourself to avoid problems",
+    "Let each engineer write their own version",
+    "Pilot it with a small group across two or three project types, measure time saved and missed issues, refine the workflow card and templates, name an owner, then roll out in stages with training and a feedback channel"
+   ],
+   "correct": 3,
+   "explanation": "A workflow that works for one person often breaks on other project types and users. Staged rollout with measurement, an owner and feedback finds and fixes those problems before they spread.",
+   "linked_lesson_id": "workflow-a2"
+  },
+  {
+   "id": "q-workflow-10",
+   "area": "workflow",
+   "difficulty": 2.0,
+   "disciplines": [
+    "chemical",
+    "mechanical",
+    "industrial"
+   ],
+   "topic": "Deciding not to automate",
+   "text": "You could build an AI pipeline to draft hazard-study worksheets. The task happens about four times a year, each study takes the team about 6 h of drafting, the drafts would need line-by-line review by the full study team anyway, and building and validating the pipeline would take about 60 h plus upkeep when tools change. What is the most reasonable decision?",
+   "options": [
+    "Don't build the pipeline; at about 24 h of drafting a year (with review still needed) it won't repay 60 h plus upkeep. Use a lightweight prompt template for first drafts instead",
+    "Build it; automation always pays off eventually",
+    "Build it and skip the team review to make it pay off",
+    "Ban AI from hazard studies"
+   ],
+   "correct": 0,
+   "explanation": "Frequency, setup cost and unchanged review effort make the pipeline a poor investment. A simple template captures most of the benefit, and removing the review would trade time for unacceptable risk.",
+   "linked_lesson_id": "workflow-a1"
+  }
+ ]
+}

@@ -28,6 +28,11 @@ export default function Markdown({ text }: { text: string }) {
       while (i < lines.length && !lines[i].startsWith("```")) code.push(lines[i++]);
       i++; blocks.push(<pre key={k++}><code>{code.join("\n")}</code></pre>); continue;
     }
+    if (line.startsWith("> ")) {
+      const q: string[] = [];
+      while (i < lines.length && lines[i].startsWith("> ")) q.push(lines[i++].slice(2));
+      blocks.push(<div key={k++} className="notice">{inline(q.join(" "), `q${k}`)}</div>); continue;
+    }
     const h = /^(#{1,3})\s+(.*)$/.exec(line);
     if (h) { const Tag = (`h${h[1].length + 1}`) as "h2"; blocks.push(<Tag key={k++}>{inline(h[2], `h${k}`)}</Tag>); i++; continue; }
     if (/^\s*[-*]\s+/.test(line)) {
@@ -37,7 +42,7 @@ export default function Markdown({ text }: { text: string }) {
     }
     if (!line.trim()) { i++; continue; }
     const para: string[] = [];
-    while (i < lines.length && lines[i].trim() && !lines[i].startsWith("```") && !/^#{1,3}\s/.test(lines[i]) && !/^\s*[-*]\s+/.test(lines[i])) para.push(lines[i++]);
+    while (i < lines.length && lines[i].trim() && !lines[i].startsWith("```") && !/^#{1,3}\s/.test(lines[i]) && !/^\s*[-*]\s+/.test(lines[i]) && !lines[i].startsWith("> ")) para.push(lines[i++]);
     blocks.push(<p key={k++}>{inline(para.join(" "), `p${k}`)}</p>);
   }
   return <div className="prose">{blocks}</div>;

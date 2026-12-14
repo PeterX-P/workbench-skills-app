@@ -1,0 +1,543 @@
+{
+ "lessons": [
+  {
+   "id": "prompting-f1",
+   "area": "prompting",
+   "level": "foundation",
+   "title": "State the specs, units and constraints up front",
+   "concept": "An AI model fills every gap you leave with a plausible default, and engineering defaults are often wrong for your job: the wrong unit system, a generic material, a load case you didn't intend. The fix is boring and effective: state the quantity you want, the inputs with units, the governing constraints, and the unit system for the answer. A good engineering prompt reads like a short design brief, not a search query. If something is unknown, say so, and ask the model to list what it assumed.",
+   "examples": {
+    "general": "Weak: 'How thick should this plate be?' Strong: 'Estimate the minimum thickness of a simply supported rectangular steel plate, 600 mm × 400 mm, uniform pressure 25 kPa, yield strength 250 MPa, safety factor 2.0. Answer in mm. Show the formula you used and list every assumption.'",
+    "mechanical": "Instead of 'size a shaft for a 5 hp motor', write: 'Solid steel shaft, transmits 3.7 kW at 1,450 rpm, pure torsion, allowable shear stress 40 MPa. Give the minimum diameter in mm with the formula, then round up to the next standard size from this list: 20, 22, 25, 28, 30 mm.' The model can't guess your speed, material or allowable stress, so don't make it.",
+    "electrical": "Instead of 'what cable do I need for this motor?', write: '400 V three-phase, 22 kW motor, power factor 0.85, efficiency 0.92, run length 85 m, copper conductors, maximum voltage drop 3%. Compute full-load current and the voltage drop for 10, 16 and 25 mm² conductors using the resistance values I paste below. Show the formula.' Then you decide on the cable using your own installation rules.",
+    "civil": "Instead of 'design a footing', write: 'Isolated square footing, column load 900 kN service, allowable bearing pressure 200 kPa, footing self-weight to be included, answer in SI. Give plan dimensions only, with the steps shown. Do not do reinforcement design.' Bounding the scope prevents a long, unreliable answer to a question you didn't ask.",
+    "software": "Instead of 'make this function faster', write: 'Python 3.11, function below runs on lists of up to 2 million floats, currently 4.2 s. Target under 0.5 s. Keep the output identical to the current version on the attached test cases. numpy is allowed; no new dependencies otherwise.'"
+   },
+   "try_it": "Take a question you asked an AI tool recently that got a vague answer. Rewrite it as a short brief: quantity wanted, inputs with units, constraints, answer units, and 'list your assumptions'. Run both versions and compare.",
+   "pitfalls": [
+    "Leaving out units, so the model picks a unit system for you.",
+    "Asking an open question ('design this') when you only need one quantity.",
+    "Not asking for assumptions, so silent defaults go unnoticed."
+   ],
+   "prerequisites": [],
+   "quiz": [
+    {
+     "text": "You ask an assistant for the flow velocity in a pipe and get an answer in ft/s when your project is in SI. What is the most durable fix?",
+     "options": [
+      "Convert the answer yourself every time",
+      "Ask a different model",
+      "Remove all numbers from the prompt",
+      "State the unit system and the units you want for each output at the start of the prompt"
+     ],
+     "correct": 3,
+     "explanation": "If you don't specify units, the model picks them. State them up front, for inputs and outputs."
+    },
+    {
+     "text": "Which prompt is most likely to give a usable conveyor motor power estimate?",
+     "options": [
+      "'What motor do I need for a conveyor?'",
+      "'Give me a typical conveyor motor size.'",
+      "'Belt conveyor, 40 m long, 3 m lift, 120 t/h of gravel, belt speed 1.5 m/s. Estimate shaft power in kW with the method shown and list every assumption, such as friction factors.'",
+      "'Is 15 kW enough for my conveyor?'"
+     ],
+     "correct": 2,
+     "explanation": "Specific inputs with units, a defined output and a request for assumptions turn a guess into a checkable estimate."
+    },
+    {
+     "text": "Why add 'list every assumption you made' to an engineering prompt?",
+     "options": [
+      "It makes the answer longer and more impressive",
+      "It exposes the defaults the model filled in, such as material, load case or units, so you can correct them",
+      "It makes the model more confident",
+      "It is required for the model to do calculations"
+     ],
+     "correct": 1,
+     "explanation": "Models fill gaps silently. Listing assumptions makes those gaps visible and checkable."
+    }
+   ]
+  },
+  {
+   "id": "prompting-f2",
+   "area": "prompting",
+   "level": "foundation",
+   "title": "Give it the data, not a description of the data",
+   "concept": "When you describe your data in words ('the temperatures were mostly around 80 with some spikes'), the model reasons about your description, not your data. Attach or paste the actual table, log or file, with headers and units, and say what each column means. If the data is too large, give a representative sample plus summary statistics, or have the AI write a script that runs on the full file. The more of the real thing the model sees, the less it has to invent.",
+   "examples": {
+    "general": "Instead of 'our survey responses were mostly negative about the new process', paste the 120 responses with their dates, and ask for themes with counts and two representative quotes each. You get evidence instead of a restatement of your impression.",
+    "mechanical": "Instead of 'the bearing temperature rose a bit after the change', paste the logged temperatures (°C) with timestamps for a week before and after, and ask for the mean, maximum and time above 85 °C for each period, computed with code.",
+    "electrical": "Instead of describing a harmonic problem, export the power-quality meter data (CSV with time, THD %, individual harmonic magnitudes) and attach it. Ask the AI to write and run a script that reports which harmonics exceed the limits you specify.",
+    "civil": "Instead of 'settlement is getting worse at the east end', paste the survey readings per monitoring point (mm, date) and ask for settlement rate per point in mm/month, with the points ranked.",
+    "software": "Instead of 'the service is slow sometimes', attach a sample of request logs with timestamps, endpoints and latency (ms), and ask for p50, p95 and p99 per endpoint and the time windows where p99 jumps."
+   },
+   "try_it": "Find a question you'd normally describe in words. Export the actual data (with headers and units) and ask your AI tool the same question with the file attached. Note what changed in the answer.",
+   "pitfalls": [
+    "Summarizing data in your own words and getting your own bias back.",
+    "Pasting numbers without headers or units.",
+    "Pasting a huge file into chat when a script on the full file would be more reliable."
+   ],
+   "prerequisites": [],
+   "quiz": [
+    {
+     "text": "You want help understanding why a heat exchanger's outlet temperature drifts. What should you give the AI?",
+     "options": [
+      "The logged inlet and outlet temperatures (°C) and flows (kg/h) with timestamps, column descriptions, and the period of interest",
+      "A sentence describing the drift",
+      "Only the exchanger's model number",
+      "A photo of the exchanger"
+     ],
+     "correct": 0,
+     "explanation": "The real data with units and timestamps lets the AI analyze the drift instead of guessing from your description."
+    },
+    {
+     "text": "A data file has 3 million rows, too large to paste. What is the best approach?",
+     "options": [
+      "Paste the first 50 rows and ask for conclusions about all of it",
+      "Describe the file in words",
+      "Give up on using AI for this",
+      "Give a sample with headers and units plus summary statistics, and have the AI write a script you run on the full file"
+     ],
+     "correct": 3,
+     "explanation": "A sample shows structure; a script handles the full data exactly. Conclusions from 50 rows alone could be misleading."
+    },
+    {
+     "text": "Which pasted table is most useful to an AI model?",
+     "options": [
+      "Numbers only, no headers",
+      "A screenshot of the table at low resolution",
+      "Headers with units, a one-line description of each column, and the rows",
+      "Rounded values to save space"
+     ],
+     "correct": 2,
+     "explanation": "Headers, units and column meanings remove guesswork about what the numbers are."
+    }
+   ]
+  },
+  {
+   "id": "prompting-p1",
+   "area": "prompting",
+   "level": "practitioner",
+   "title": "Choose the right context for a document draft",
+   "concept": "When AI drafts an engineering document, the quality depends mostly on what you put in front of it. The best context is targeted: the design basis or requirements, the data the document must report, a template or a good past example of the document type, and the specific open issues. Dumping everything you have (every email, every old revision) dilutes the important parts and invites the model to mix up superseded information. Curate the context like you'd brief a new team member.",
+   "examples": {
+    "general": "To draft a monthly project status report: give last month's approved report as the format example, this month's schedule export, the risk register and the decisions log. Leave out the full email archive; if a specific email matters, include just that one.",
+    "mechanical": "To draft a design-review summary for a pump skid: provide the design basis, the review checklist, the current drawing list with revisions, the open-issues list and one past review summary as a format example. Tell the model the review covers only revision C.",
+    "electrical": "To draft a protection-coordination study narrative: provide the study's input data tables, the results tables, the client's report template and the scope paragraph. Exclude superseded study revisions so old settings don't leak in.",
+    "civil": "To draft a response to a contractor's RFI: give the RFI text, the referenced drawing sheets and specification sections (current revision), and two past RFI responses your firm considers good examples of tone and format.",
+    "software": "To draft a design doc for a new service: give the problem statement, the API of the systems it touches, non-functional requirements (latency, availability), and your team's design-doc template. Skip unrelated architecture docs."
+   },
+   "try_it": "Pick a document you write regularly. List the 4–6 inputs a capable new colleague would need to draft it. Give exactly those to your AI tool, with a past example as the format, and compare the draft to one made with a vague prompt.",
+   "pitfalls": [
+    "Including superseded revisions, so the draft mixes old and new values.",
+    "Giving no format example and spending time reformatting.",
+    "Giving everything 'just in case', so key requirements get lost."
+   ],
+   "prerequisites": [],
+   "quiz": [
+    {
+     "text": "You want AI to draft a factory acceptance test (FAT) report for a control panel. Which context set is best?",
+     "options": [
+      "All emails with the panel vendor from the past year",
+      "The FAT procedure, the completed test records, the punch list, and one past FAT report as the format example",
+      "The panel's marketing brochure",
+      "Only the phrase 'write a FAT report for a control panel'"
+     ],
+     "correct": 1,
+     "explanation": "The procedure, the actual records, open items and a format example are what the report needs. Email archives add noise."
+    },
+    {
+     "text": "Your draft keeps quoting a value from revision A of a calculation, although revision B is current. What is the most likely cause?",
+     "options": [
+      "Revision A was included in the context alongside revision B",
+      "The model prefers older documents",
+      "Revision B was too short",
+      "The prompt was too polite"
+     ],
+     "correct": 0,
+     "explanation": "If superseded revisions are in the context, the model may use them. Remove them, or state clearly which revision governs."
+    },
+    {
+     "text": "Why include a good past example of the document type?",
+     "options": [
+      "So the model copies its technical content",
+      "Because models can't write without examples",
+      "To make the prompt longer",
+      "So the model matches your structure, tone and level of detail, while you supply the new content"
+     ],
+     "correct": 3,
+     "explanation": "An example fixes format and tone. Tell the model to use it for structure only, not for facts."
+    }
+   ]
+  },
+  {
+   "id": "prompting-p2",
+   "area": "prompting",
+   "level": "practitioner",
+   "title": "Make assumptions, gaps and conflicts explicit",
+   "concept": "A model will usually produce a complete-looking answer even when your inputs are incomplete or contradictory. You can change that behavior by asking for it: request a list of assumptions, a list of missing inputs, and any conflicts it found between sources, before or alongside the answer. For important work, ask it to stop and ask questions instead of guessing. This turns hidden uncertainty into a checklist you can close.",
+   "examples": {
+    "general": "Add to your prompt: 'Before answering, list (1) inputs you need that I did not give, (2) assumptions you will make for each, and (3) any contradictions between the documents. Then answer, marking each value that depends on an assumption.'",
+    "mechanical": "For a heat-exchanger sizing estimate, the model lists: fouling factor assumed, cold-side outlet temperature not given, and a conflict between the datasheet flow (12 kg/s) and the process description (10 kg/s). You resolve those three items before trusting the area estimate.",
+    "electrical": "For a generator sizing note, ask the model to flag missing motor starting methods and load diversity. It reports that starting methods for three motors are unknown, so you request them before the step-load check.",
+    "civil": "For a stormwater calculation, the model flags that the drawings give the catchment area in acres while the report gives hectares, and the two don't match after conversion (12.5 ac ≈ 5.06 ha vs 5.6 ha stated). You catch a real error before it propagates.",
+    "software": "For a migration plan, ask the model to list unknowns before planning. It flags that the current database's peak write rate isn't given and that two documents disagree on the downtime budget."
+   },
+   "try_it": "Take a current task with imperfect inputs. Ask your AI tool to list missing inputs, assumptions and conflicts before it answers. Count how many items on the list you hadn't noticed.",
+   "pitfalls": [
+    "Accepting a polished answer without asking what it assumed.",
+    "Asking for assumptions but not reading them.",
+    "Resolving conflicts by letting the model pick the 'more likely' value."
+   ],
+   "prerequisites": [],
+   "quiz": [
+    {
+     "text": "Two inputs disagree: a datasheet says design pressure 16 bar(g), the process narrative says 14 bar(g). How should you instruct the model?",
+     "options": [
+      "Use the higher value to be safe and don't mention it",
+      "Use the average",
+      "Flag the conflict, don't pick a value, and list it as an open question for the engineer",
+      "Use whichever appears first"
+     ],
+     "correct": 2,
+     "explanation": "Conflicts should be surfaced and resolved by a person with the facts, not silently picked by the model."
+    },
+    {
+     "text": "Which instruction best turns hidden uncertainty into something actionable?",
+     "options": [
+      "'Be accurate.'",
+      "'Before answering, list missing inputs, the assumption you'll use for each, and any conflicts between sources.'",
+      "'Answer in one sentence.'",
+      "'Use your best judgment.'"
+     ],
+     "correct": 1,
+     "explanation": "An explicit list of gaps, assumptions and conflicts gives you a checklist to close."
+    },
+    {
+     "text": "When is it better to tell the model to ask questions instead of answering?",
+     "options": [
+      "When key inputs are missing and a wrong assumption would be costly",
+      "Never; answers are always better",
+      "Only for coding tasks",
+      "When the prompt is short"
+     ],
+     "correct": 0,
+     "explanation": "If the missing input changes the answer materially, a question is more useful than a confident guess."
+    }
+   ]
+  },
+  {
+   "id": "prompting-a1",
+   "area": "prompting",
+   "level": "advanced",
+   "title": "Structured outputs for downstream use",
+   "concept": "When AI output feeds a spreadsheet, script or database, ask for a fixed structure (a JSON schema or a table with defined columns) and validate it before use. Put units in their own fields or in the field name, and require an explicit null or 'not stated' when a value is missing instead of a guess. Give the model one filled example. Then check every output against the schema and plausible ranges, so formatting errors and invented values are caught by code, not by luck.",
+   "examples": {
+    "general": "Schema for extracting supplier quotes: {supplier, part_number, unit_price_usd, currency_original, lead_time_days, moq, valid_until (YYYY-MM-DD), notes}. Rule: if a value isn't in the document, use null and add the field name to missing_fields. Validate types and ranges in a script.",
+    "mechanical": "For nameplate extraction from motor photos: {manufacturer, power_kw, voltage_v, current_a, speed_rpm, frame, ip_rating}. If the plate shows hp, record power_hp in a separate field instead of converting, so conversions happen once, in code you control.",
+    "electrical": "For relay settings extraction: {relay_tag, function, pickup_a_secondary, time_dial, curve, ct_ratio}. Validate that pickups are positive and within the relay's adjustable range you specify, and that every relay tag exists in your asset list.",
+    "civil": "For pile-log extraction: {pile_id, toe_elevation_m, cutoff_elevation_m, final_set_mm_per_blow, refusal (true/false), date}. A range check catches a toe elevation recorded in feet instead of meters.",
+    "software": "For incident postmortem extraction: {incident_id, start_utc, end_utc, severity (1–4), services[], root_cause_category, action_items[]}. A schema validator rejects outputs with missing fields before they reach the dashboard."
+   },
+   "try_it": "Define a JSON schema (5–8 fields, units in field names, null for missing) for something you extract regularly. Run it on 5 real documents with your AI tool and validate the outputs with a short script or by hand.",
+   "pitfalls": [
+    "Mixing value and unit in one text field ('12 bar'), which breaks downstream math.",
+    "Not defining what to do when a value is missing, so the model invents one.",
+    "Skipping validation because the first few outputs looked right."
+   ],
+   "prerequisites": [],
+   "quiz": [
+    {
+     "text": "Your extraction outputs a field 'flow' with values like '120 gpm', '7.5 L/s' and '27 m3/h'. What is the best fix?",
+     "options": [
+      "Leave it and convert by eye later",
+      "Ask the model to always round",
+      "Drop the units entirely",
+      "Split into a numeric field and a unit field (or a field per unit), and do conversions in code"
+     ],
+     "correct": 3,
+     "explanation": "Separate numeric values and units let code convert and check them reliably."
+    },
+    {
+     "text": "A model sometimes fills 'test_pressure_bar' with a typical value when the certificate doesn't state one. What schema rule prevents this?",
+     "options": [
+      "Make the field optional and say nothing",
+      "Ask the model to be honest",
+      "Require null plus listing the field in 'missing_fields' when the document doesn't state it, with an example showing this",
+      "Remove the field"
+     ],
+     "correct": 2,
+     "explanation": "An explicit, demonstrated rule for missing values reduces invented ones, and validation can then count the gaps."
+    },
+    {
+     "text": "What is the purpose of running every output through a validator before it reaches your database?",
+     "options": [
+      "It makes the model faster",
+      "It catches wrong types, missing fields and implausible values automatically, instead of relying on spot checks",
+      "It is only needed for financial data",
+      "It replaces the need for a schema"
+     ],
+     "correct": 1,
+     "explanation": "Validation catches structural and range errors at scale, which manual spot checks miss."
+    }
+   ]
+  },
+  {
+   "id": "prompting-a2",
+   "area": "prompting",
+   "level": "advanced",
+   "title": "Reusable prompt templates your team can trust",
+   "concept": "Once a prompt works, it becomes a tool, and tools need version control. Store team prompts as templates with clear placeholders, a short description of what they're for, the model they were tested with, and a handful of test cases with expected outputs. When anyone changes the template or the model changes, re-run the test cases before rolling it out. This is how a clever prompt becomes a repeatable workflow instead of something only one person can make work.",
+   "examples": {
+    "general": "A 'meeting minutes to action list' template lives in a shared repository with: the prompt text with {{meeting_notes}} and {{attendees}} placeholders, three test notes with expected action lists, the model it was last tested on and the date, and a changelog.",
+    "mechanical": "An 'ECN impact summary' template is tested against five past engineering change notices with the impact summaries engineers wrote. A change that improves one case but breaks two others is caught before release.",
+    "electrical": "A 'cable schedule check' template includes test schedules with known errors (a wrong conductor size, a missing tag). Each change must still catch all known errors.",
+    "civil": "A 'submittal review checklist' template is versioned per specification section. When a section is revised, the template and its test cases are updated together.",
+    "software": "A 'pull request summary' prompt sits next to the code with snapshot tests: five sample diffs and approved summaries. CI flags a template change that alters the summaries so a person can approve it."
+   },
+   "try_it": "Pick one prompt you reuse. Turn it into a template with placeholders, write down 3 test inputs with the outputs you'd accept, and record the model and date. Share it with one colleague and see if they get the same results.",
+   "pitfalls": [
+    "Editing a shared prompt in place with no test cases.",
+    "Not recording which model a template was tested on.",
+    "Templates that only work with the author's unwritten context."
+   ],
+   "prerequisites": [
+    "prompting-a1"
+   ],
+   "quiz": [
+    {
+     "text": "A colleague improved the team's 'NCR summary' prompt and it now handles weld defects better. What should happen before everyone uses it?",
+     "options": [
+      "Run the template's test cases, including the older ones, and record the version and model",
+      "Nothing; improvements are always safe",
+      "Ask the model if the new prompt is better",
+      "Use both versions randomly"
+     ],
+     "correct": 0,
+     "explanation": "Changes can fix one case and break others. The test cases catch regressions."
+    },
+    {
+     "text": "Which item is least important to store with a shared prompt template?",
+     "options": [
+      "Test inputs with accepted outputs",
+      "The model and date it was last tested",
+      "A description of its purpose and placeholders",
+      "The author's favorite font"
+     ],
+     "correct": 3,
+     "explanation": "Purpose, test cases and the tested model make a template reliable; formatting preferences don't."
+    },
+    {
+     "text": "Your AI vendor updates the model your templates use. What is the right response?",
+     "options": [
+      "Assume nothing changed",
+      "Rewrite all templates from scratch",
+      "Re-run each template's test cases on the new model and fix any that regress",
+      "Stop using templates"
+     ],
+     "correct": 2,
+     "explanation": "Model updates can change behavior. Test cases tell you which templates still work."
+    }
+   ]
+  }
+ ],
+ "questions": [
+  {
+   "id": "q-prompting-01",
+   "area": "prompting",
+   "difficulty": -1.9,
+   "disciplines": [
+    "mechanical",
+    "general"
+   ],
+   "topic": "Missing inputs in a sizing prompt",
+   "text": "A junior engineer asks a chat assistant: 'What diameter shaft do I need for a 10 hp motor?' The assistant gives '1.25 inches'. Which rewrite of the prompt would most improve the reliability of the answer?",
+   "options": [
+    "'Solid steel shaft transmitting 7.5 kW at 1,750 rpm, torsion only, allowable shear stress 6,000 psi (≈41 MPa). Give the minimum diameter in both mm and inches with the formula, and list every assumption.'",
+    "'Please be very accurate. What diameter shaft do I need for a 10 hp motor?'",
+    "'What is the most common shaft size for a 10 hp motor?'",
+    "'Answer as an expert mechanical engineer: shaft size for 10 hp?'"
+   ],
+   "correct": 0,
+   "explanation": "Shaft size depends on speed, loading, material and allowable stress, none of which were given. Stating them with units, asking for the formula and the assumptions makes the answer checkable. Politeness and role-play don't supply missing inputs.",
+   "linked_lesson_id": "prompting-f1"
+  },
+  {
+   "id": "q-prompting-02",
+   "area": "prompting",
+   "difficulty": -1.3,
+   "disciplines": [
+    "electrical",
+    "industrial"
+   ],
+   "topic": "Describing data instead of sharing it",
+   "text": "You want help diagnosing nuisance trips on a VFD. You write: 'The drive trips on overcurrent a few times a week, usually in the morning.' The assistant gives a generic list of causes. What should you do next?",
+   "options": [
+    "Ask it to try harder",
+    "Export the drive's fault log and trend data (timestamps, output current in A, DC bus voltage in V, speed reference) with column descriptions and attach them, then ask for patterns around each trip",
+    "Ask it for the most common VFD fault",
+    "Describe the trips in more adjectives"
+   ],
+   "correct": 1,
+   "explanation": "The model can only reason about what it sees. Real data with units and timestamps lets it find patterns around each trip; a description gives back generic advice.",
+   "linked_lesson_id": "prompting-f2"
+  },
+  {
+   "id": "q-prompting-03",
+   "area": "prompting",
+   "difficulty": -0.9,
+   "disciplines": [
+    "civil"
+   ],
+   "topic": "Unit system not specified",
+   "text": "Your retaining wall project in Canada is designed in SI. You ask an assistant to check sliding resistance and paste soil parameters in kPa and kN/m³. The reply mixes kips and pounds per square foot in the intermediate steps and gives a factor of safety at the end. What is the best response?",
+   "options": [
+    "Accept the factor of safety since it is dimensionless",
+    "Convert your inputs to US customary to match the model",
+    "Re-run with an explicit instruction to work entirely in SI (kN, kPa, m) and to show each step with units, then check the intermediate values",
+    "Ask for the answer without steps to avoid the unit confusion"
+   ],
+   "correct": 2,
+   "explanation": "A dimensionless result can still be wrong if intermediate unit conversions were mishandled. Fix the unit system in the prompt and check the steps, not just the final number.",
+   "linked_lesson_id": "prompting-f1"
+  },
+  {
+   "id": "q-prompting-04",
+   "area": "prompting",
+   "difficulty": -0.5,
+   "disciplines": [
+    "chemical",
+    "mechanical"
+   ],
+   "topic": "Asking for assumptions",
+   "text": "You ask an assistant to estimate the fired duty for a process heater from a short process description, and it returns '4.8 MW' with a neat explanation. The description didn't state the heater efficiency or the outlet temperature. What is the most useful follow-up?",
+   "options": [
+    "Ask for the answer to more significant figures",
+    "Accept 4.8 MW because the explanation was clear",
+    "Ask a different assistant and average the two answers",
+    "Ask it to list every assumption and every input it had to guess (with the value used), and to show how the duty changes if each one changes"
+   ],
+   "correct": 3,
+   "explanation": "A clear explanation doesn't mean the inputs were right. Listing guessed inputs and their sensitivity shows you what you must confirm before using the number.",
+   "linked_lesson_id": "prompting-p2"
+  },
+  {
+   "id": "q-prompting-05",
+   "area": "prompting",
+   "difficulty": -0.1,
+   "disciplines": [
+    "mechanical",
+    "aerospace"
+   ],
+   "topic": "Context for a design-review report agent",
+   "text": "You are setting up an AI agent to draft the design-review report for revision C of a hydraulic actuator assembly. Which context should you give it?",
+   "options": [
+    "The design requirements, the revision C drawing list and calculations, the review checklist, the open-issues log, and one past review report as a format example",
+    "Your entire project folder, including revisions A and B, all email threads and vendor brochures",
+    "Only the instruction 'draft a design review report for the actuator'",
+    "The revision C drawings only"
+   ],
+   "correct": 0,
+   "explanation": "Curated, current inputs plus a format example produce a focused draft. Including superseded revisions and unrelated emails invites the agent to mix old values into the report; too little context forces it to invent.",
+   "linked_lesson_id": "prompting-p1"
+  },
+  {
+   "id": "q-prompting-06",
+   "area": "prompting",
+   "difficulty": 0.4,
+   "disciplines": [
+    "industrial",
+    "mechanical"
+   ],
+   "topic": "Showing an example of the format",
+   "text": "You use AI to turn raw torque-audit data from an assembly line into a weekly summary for the plant manager. Each week the summaries come back in a different structure, which annoys the reader. What is the most effective fix?",
+   "options": [
+    "Ask the model to 'be consistent'",
+    "Include one approved past summary as a format example, plus the exact section headings and the table columns you want, and tell it to use the example for structure only",
+    "Switch to a larger model",
+    "Write the summary yourself every week"
+   ],
+   "correct": 1,
+   "explanation": "A concrete example and explicit structure produce consistent output. Saying 'for structure only' keeps old numbers from leaking into the new summary.",
+   "linked_lesson_id": "prompting-p1"
+  },
+  {
+   "id": "q-prompting-07",
+   "area": "prompting",
+   "difficulty": 0.8,
+   "disciplines": [
+    "software",
+    "electrical"
+   ],
+   "topic": "Structured output for a script",
+   "text": "A script you wrote sends equipment datasheets to an AI model and loads the replies into a database. It breaks regularly because replies vary: sometimes '480V', sometimes '480 volts', sometimes a sentence. What is the best fix?",
+   "options": [
+    "Add more regular expressions to parse the variations",
+    "Ask the model to 'only reply with the value'",
+    "Ask for output that follows a defined JSON schema with numeric fields that include units in the field name (for example voltage_v), give one filled example, and validate every reply before loading",
+    "Lower the temperature setting and hope for consistency"
+   ],
+   "correct": 2,
+   "explanation": "A schema with typed, unit-specific fields plus validation makes the output machine-checkable. Parsing free text with ever more patterns is fragile.",
+   "linked_lesson_id": "prompting-a1"
+  },
+  {
+   "id": "q-prompting-08",
+   "area": "prompting",
+   "difficulty": 1.2,
+   "disciplines": [
+    "civil",
+    "aerospace"
+   ],
+   "topic": "Conflicting revisions in context",
+   "text": "You give an assistant two versions of a structural steel specification (revision 2 and revision 4) plus a drawing set, and ask for the required bolt pretension method. The answer cites the method from revision 2, which revision 4 changed. What is the best way to prevent this?",
+   "options": [
+    "Ask it to always prefer the longer document",
+    "Ask the same question until it cites revision 4",
+    "Merge both revisions into one file",
+    "Give only the governing revision, or label each document's status and tell it which governs; ask it to flag any conflict between sources instead of choosing"
+   ],
+   "correct": 3,
+   "explanation": "If superseded documents are in context without labels, the model can quote them. Remove them or label which governs, and ask for conflicts to be flagged rather than resolved silently.",
+   "linked_lesson_id": "prompting-p2"
+  },
+  {
+   "id": "q-prompting-09",
+   "area": "prompting",
+   "difficulty": 1.6,
+   "disciplines": [
+    "software",
+    "industrial"
+   ],
+   "topic": "Changing a shared prompt template",
+   "text": "Your team uses a shared prompt template to summarize nonconformance reports. A colleague edits it to handle weld defects better, and two weeks later the summaries for dimensional defects start missing the measured values. What process would most likely have prevented this?",
+   "options": [
+    "Keep the template under version control with a set of test inputs and expected outputs covering each defect type, and re-run them before rolling out any change",
+    "Only one person may ever edit prompts",
+    "Ask the model to check its own summary",
+    "Never change a working prompt"
+   ],
+   "correct": 0,
+   "explanation": "Prompt changes can fix one case and break another. Versioning plus regression test cases catch that before rollout.",
+   "linked_lesson_id": "prompting-a2"
+  },
+  {
+   "id": "q-prompting-10",
+   "area": "prompting",
+   "difficulty": 2.0,
+   "disciplines": [
+    "chemical",
+    "aerospace"
+   ],
+   "topic": "Missing values in structured extraction",
+   "text": "You extract test conditions from 800 material test certificates into a schema with fields such as test_temperature_c and test_pressure_bar. During an audit you find that where a certificate didn't state test temperature, the extraction often reported 20 °C. Which change best addresses the root cause?",
+   "options": [
+    "Post-process: replace every 20 °C with null",
+    "Add an explicit rule and example in the prompt: if a value is not stated in the document, return null and list the field in missing_fields; validate that every non-null value can be traced to text in the certificate on a sample",
+    "Switch to a larger model and trust it",
+    "Remove test_temperature_c from the schema"
+   ],
+   "correct": 1,
+   "explanation": "The model filled gaps with a typical value because nothing told it not to. A clear, demonstrated rule for missing values plus traceability checks addresses the cause. Blanket post-processing would also erase genuine 20 °C values.",
+   "linked_lesson_id": "prompting-a1"
+  }
+ ]
+}

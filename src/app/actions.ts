@@ -21,6 +21,7 @@ export async function saveOnboarding(form: FormData) {
   db.prepare(`UPDATE users SET name = COALESCE(?, name), discipline = ?, timezone = ?, email_monthly = ?, email_weekly = ?, email_review = ?, onboarded = 1 WHERE id = ?`)
     .run(name, discipline, tz, form.get("email_monthly") ? 1 : 0, form.get("email_weekly") ? 1 : 0, form.get("email_review") ? 1 : 0, u.id);
   const next = String(form.get("next") || "/plan");
+  revalidatePath("/", "layout");
   redirect(next.startsWith("/") && !next.startsWith("//") ? next : "/plan");
 }
 

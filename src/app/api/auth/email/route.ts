@@ -11,6 +11,6 @@ export async function POST(req: Request) {
   const token = createLoginToken(email, next);
   const link = `${appUrl()}/api/auth/verify?token=${token}`;
   await sendEmail({ to: email, kind: "magic_link", subject: `Your ${APP_NAME} sign-in link`, text: `Sign in to ${APP_NAME}:\n${link}\n\nThis link works once and expires in 30 minutes. If you didn't ask for it, ignore this email.` });
-  const devLink = !process.env.SMTP_URL && process.env.NODE_ENV !== "production" ? `&dev=${encodeURIComponent(link)}` : "";
+  const devLink = !process.env.SMTP_URL && (process.env.NODE_ENV !== "production" || process.env.SHOW_DEV_LOGIN_LINK === "1") ? `&dev=${encodeURIComponent(link)}` : "";
   return NextResponse.redirect(new URL(`/signin?sent=1${devLink}`, appUrl()), 303);
 }

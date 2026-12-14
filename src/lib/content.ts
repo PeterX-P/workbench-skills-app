@@ -253,8 +253,13 @@ export function getQuizQuestion(id: string): QuizQuestion | null {
 export function latestRelease(): { id: string; slug: string; title: string; published_at: string } | null {
   return (db.prepare("SELECT * FROM releases WHERE status = 'published' ORDER BY published_at DESC LIMIT 1").get() as never) || null;
 }
+/** The release whose content counts as "new this month". The very first (launch) release is the baseline, not "new". */
+export function newThisMonthRelease() {
+  const n = (db.prepare("SELECT COUNT(*) AS n FROM releases WHERE status = 'published'").get() as { n: number }).n;
+  return n > 1 ? latestRelease() : null;
+}
 export function isNewThisMonth(item: { release_id: string | null }) {
-  const r = latestRelease();
+  const r = newThisMonthRelease();
   return !!r && item.release_id === r.id;
 }
 

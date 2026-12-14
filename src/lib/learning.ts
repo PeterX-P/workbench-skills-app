@@ -1,6 +1,6 @@
 import { db, newId, nowIso, parseJson } from "./db";
 import { AREA_IDS, LEVELS, PLAN_SIZE, areaName, levelName, type Level } from "./constants";
-import { liveLessons, latestRelease, getQuizQuestion, type Lesson } from "./content";
+import { liveLessons, newThisMonthRelease, getQuizQuestion, type Lesson } from "./content";
 import { scoreSummary } from "./scores";
 import { addDays, localDay } from "./time";
 
@@ -122,7 +122,7 @@ function planInputFor(userId: string): PlanInput | null {
     for (const r of db.prepare(`SELECT q.linked_lesson_id, q.topic FROM responses r JOIN questions q ON q.id = r.question_id WHERE r.attempt_id = ? AND r.correct = 0`).all(lastAttempt.id) as { linked_lesson_id: string; topic: string }[])
       if (!missed.has(r.linked_lesson_id)) missed.set(r.linked_lesson_id, r.topic);
   }
-  const rel = latestRelease();
+  const rel = newThisMonthRelease();
   const lessons = liveLessons();
   return {
     lessons, mastered: masteredSet(userId),
