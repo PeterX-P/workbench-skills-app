@@ -24,6 +24,18 @@ export type PlanOutput = { items: PlanCandidate[]; shortMessage: string | null }
 const nextLevel = (l: Level): Level | null => (LEVELS[LEVELS.indexOf(l) + 1] as Level) ?? null;
 
 /**
+ * A prerequisite counts as met when it no longer exists, or when it sits below the user's current level
+ * in its own area: someone the test placed at Practitioner shouldn't be blocked by a Foundation lesson
+ * their plan will never offer them.
+ */
+export function prereqCoveredByLevel(prereqId: string, lessons: Lesson[], levels: Map<string, { level: Level }>): boolean {
+  const pre = lessons.find((x) => x.id === prereqId);
+  if (!pre) return true;
+  const current = levels.get(pre.area)?.level;
+  return !!current && LEVELS.indexOf(pre.level as Level) < LEVELS.indexOf(current);
+}
+
+/**
  * Pure plan builder (see spec section 2, "Generating the plan").
  * Priority: (a) lessons linked to missed questions, (b) other lessons at the current level, weakest area first,
  * (c) lessons new this month. Prerequisites respected, mastered lessons skipped. The weakest area makes up
@@ -40,8 +52,9 @@ export function buildPlan(input: PlanInput): PlanOutput {
 
   const chosen: PlanCandidate[] = [];
   const has = (id: string) => chosen.some((c) => c.lesson.id === id);
-  // A prerequisite is satisfied if it is mastered or already in the plan (it will be ordered before).
-  const prereqsOk = (l: Lesson) => l.prerequisites.every((p) => mastered.has(p) || has(p) || !lessons.some((x) => x.id === p));
+  // A prerequisite is satisfied if it is mastered, already in the plan (it will be ordered before),
+  // or below the user's tested level in its area (the test already placed them past it).
+  const prereqsOk = (l: Lesson) => l.prerequisites.every((p) => mastered.has(p) || has(p) || prereqCoveredByLevel(p, lessons, byArea));
   const tryAdd = (l: Lesson, reason: string) => {
     if (has(l.id) || !prereqsOk(l)) return false;
     chosen.push({ lesson: l, reason });
@@ -163,8 +176,10 @@ export function insertNewLessonsIntoActivePlans(lessonIds: string[]) {
   for (const p of plans) {
     const mastered = masteredSet(p.user_id);
     const items = db.prepare("SELECT * FROM plan_items WHERE plan_id = ? ORDER BY position").all(p.id) as { position: number; lesson_id: string; reason: string; completed_at: string | null }[];
+    const levels = new Map(scoreSummary(p.user_id).areas.map((a) => [a.area, { level: a.level }]));
+    const all = [...lessons.values()];
     const add = lessonIds.filter((id) => lessons.has(id) && !mastered.has(id) && !items.some((i) => i.lesson_id === id)
-      && lessons.get(id)!.prerequisites.every((pr) => mastered.has(pr) || items.some((i) => i.lesson_id === pr)));
+      && lessons.get(id)!.prerequisites.every((pr) => mastered.has(pr) || items.some((i) => i.lesson_id === pr) || prereqCoveredByLevel(pr, all, levels)));
     if (!add.length) continue;
     const firstOpen = items.findIndex((i) => !i.completed_at);
     const at = firstOpen < 0 ? items.length : firstOpen + 1;

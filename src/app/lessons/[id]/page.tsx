@@ -1,8 +1,9 @@
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import { currentUser } from "@/lib/auth";
-import { getLesson, getQuiz, getQuizQuestion, isNewThisMonth } from "@/lib/content";
-import { dueReviews, lessonExample, masteredSet } from "@/lib/learning";
+import { getLesson, getQuiz, getQuizQuestion, isNewThisMonth, liveLessons } from "@/lib/content";
+import { dueReviews, lessonExample, masteredSet, prereqCoveredByLevel } from "@/lib/learning";
+import { scoreSummary } from "@/lib/scores";
 import { relatedPosts } from "@/lib/library";
 import { areaName, disciplineName, levelName } from "@/lib/constants";
 import LessonFlow from "@/components/LessonFlow";
@@ -21,7 +22,9 @@ export default async function LessonPage({ params }: { params: Promise<{ id: str
   const quiz = getQuiz(id).map((q) => ({ id: q.id, text: q.text, options: q.options }));
   const reviews = dueReviews(user).flatMap((r) => { const q = getQuizQuestion(r.quiz_question_id); return q ? [{ id: q.id, text: q.text, options: q.options }] : []; });
   const mastered = masteredSet(user.id);
-  const missingPrereqs = lesson.prerequisites.filter((p) => !mastered.has(p)).map((p) => getLesson(p)).filter(Boolean);
+  const levels = new Map(scoreSummary(user.id).areas.map((a) => [a.area, { level: a.level }]));
+  const live = liveLessons();
+  const missingPrereqs = lesson.prerequisites.filter((p) => !mastered.has(p) && !prereqCoveredByLevel(p, live, levels)).map((p) => getLesson(p)).filter(Boolean);
   const ex = lessonExample(lesson, user.discipline);
   const related = relatedPosts(lesson.area, user.discipline);
   // Next lesson in the active plan, shown after a pass.
