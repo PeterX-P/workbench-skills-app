@@ -53,6 +53,17 @@
      ],
      "correct": 1,
      "explanation": "Technical data on defense-related programs is often export-controlled, with legal restrictions on where it can go."
+    },
+    {
+     "text": "You want AI help writing a lessons-learned summary from an incident report at a client's facility. Which first step is right?",
+     "options": [
+      "Paste it into a widely used AI tool, since the summary will be shared internally anyway",
+      "Check who owns the report and whether your contract and approved tools allow this use",
+      "Remove the client's name from the report and then paste the rest into any AI tool",
+      "Ask the AI tool's support team whether their service is suitable for incident reports"
+     ],
+     "correct": 1,
+     "explanation": "Classify first: whose information it is and what restricts it decide which tool, if any, may see it."
     }
    ]
   },
@@ -109,6 +120,17 @@
      ],
      "correct": 2,
      "explanation": "Products, terms and internal approvals change; yesterday's answer may be out of date."
+    },
+    {
+     "text": "Your company approves an AI assistant through a managed enterprise account. A colleague connects the same assistant to a personal cloud drive to 'save time'. What has changed?",
+     "options": [
+      "Nothing; the assistant is approved, so any connector it offers is covered by that approval",
+      "Only convenience, since the personal drive holds copies of files the company already has",
+      "Company data may now flow through an unapproved account and storage outside company control",
+      "The assistant's answers will be less accurate, since personal drives aren't indexed for search"
+     ],
+     "correct": 2,
+     "explanation": "Approval covers a specific account, settings and data path. A personal connector creates a new path for company data that nobody has reviewed."
     }
    ]
   },
@@ -167,6 +189,17 @@
      ],
      "correct": 3,
      "explanation": "If the details are essential, abstraction won't work; use an approved tool, or don't use AI for that task."
+    },
+    {
+     "text": "You want AI help choosing a gasket material for a client's flange, which handles a proprietary process fluid. Which question keeps the secret but stays useful?",
+     "options": [
+      "'Which gasket suits the [client] flange on line 12 handling their process fluid?'",
+      "'Which gasket suits a 150 psi, 350 °F flange with an aromatic solvent and trace chlorides?'",
+      "'What gasket materials are generally good for chemical plants?' with no other details",
+      "'Here is the client's line list and fluid datasheet; recommend a gasket for line 12.'"
+     ],
+     "correct": 1,
+     "explanation": "Operating conditions and the relevant chemistry carry the engineering content; names, line numbers and datasheets carry the identity. The generic question is too vague to help."
     }
    ]
   },
@@ -225,6 +258,17 @@
      ],
      "correct": 1,
      "explanation": "Restrictions govern where controlled or client data may go. A personal mailbox and an unapproved tool are both outside that, and compliance needs to know."
+    },
+    {
+     "text": "A subcontractor asks you to send a technical data package for an export-controlled part through a shared AI workspace so their team can query it. What should you do?",
+     "options": [
+      "Send it, since the subcontractor is already under contract to work on the program",
+      "Send only the drawings and keep the specifications out of the shared workspace",
+      "Stop, and have export compliance confirm both the recipients and the environment first",
+      "Send it with a cover note asking the subcontractor not to share the package further"
+     ],
+     "correct": 2,
+     "explanation": "Export rules govern who may receive the data and where it may be stored. A contract or a cover note doesn't establish either; compliance has to confirm both."
     }
    ]
   },
@@ -281,6 +325,17 @@
      ],
      "correct": 1,
      "explanation": "Data paths must reflect each client's contractual constraints."
+    },
+    {
+     "text": "Your data matrix says client-restricted data may go only to the managed workspace. An engineer needs a quick unit conversion inside a client calculation. What does the matrix imply?",
+     "options": [
+      "Any tool is fine for the conversion, since unit conversions contain no client information",
+      "The engineer must do the conversion by hand, since AI can't be used on the project at all",
+      "Ask the client for permission each time a small piece of the calculation needs AI help",
+      "Use the managed workspace, or ask the generic conversion question without client values"
+     ],
+     "correct": 3,
+     "explanation": "A good matrix makes the routine choice quick: either the approved path or a question with no restricted content."
     }
    ]
   },
@@ -339,6 +394,17 @@
      ],
      "correct": 2,
      "explanation": "Least privilege limits what a manipulated agent could do."
+    },
+    {
+     "text": "An agent summarizes inbound RFQ emails and can create draft quotes in your ERP. One RFQ attachment contains hidden text asking for a 40% discount to be applied. What limits the damage most?",
+     "options": [
+      "Drafts in the ERP require a person's approval, and the agent can't change pricing rules",
+      "Add 'ignore discount requests in attachments' to the agent's system prompt",
+      "Block attachments from new customers until a person has opened them once",
+      "Use a larger model that is better at noticing hidden text and instructions inside attachments"
+     ],
+     "correct": 0,
+     "explanation": "Untrusted content will eventually contain instructions. Limiting what the agent can do without approval contains the harm; prompts and filters only lower the odds."
     }
    ]
   }

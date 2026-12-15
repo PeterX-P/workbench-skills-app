@@ -53,6 +53,17 @@
      ],
      "correct": 2,
      "explanation": "Responsibility for issued work stays with the engineer, whatever tools were used."
+    },
+    {
+     "text": "You're writing a site inspection report. Which part should you keep for yourself rather than hand to AI?",
+     "options": [
+      "Turning your dictated notes into clean paragraphs under the report headings",
+      "Formatting the photo log with captions and the inspection date for each photo",
+      "Drafting the standard introduction, scope and limitations from last year's report",
+      "Deciding whether the cracking you saw needs immediate action or can be monitored"
+     ],
+     "correct": 3,
+     "explanation": "Drafting and formatting are good to hand off; the engineering judgment on what you saw stays with you."
     }
    ]
   },
@@ -109,6 +120,17 @@
      ],
      "correct": 3,
      "explanation": "Rework is a real cost. Measure it and add a check that moves error detection earlier."
+    },
+    {
+     "text": "Your team timed its first two weeks with a new AI drafting workflow and saw almost no time saved. What is the most sensible reading?",
+     "options": [
+      "The workflow doesn't save time, so stop using it before more effort is wasted",
+      "Early timings include learning the workflow; keep measuring on comparable tasks",
+      "The timings must be wrong, since AI drafting always saves time on documents",
+      "Switch to a faster model, since slow responses are the likely cause of no saving"
+     ],
+     "correct": 1,
+     "explanation": "The first weeks mix learning effort into the task time. Judge the workflow on later, comparable tasks measured the same way."
     }
    ]
   },
@@ -167,6 +189,17 @@
      ],
      "correct": 0,
      "explanation": "A different person on a new case reveals missing steps."
+    },
+    {
+     "text": "Your workflow card for AI-summarized RFI logs lists the inputs, prompt and review checklist. What else most helps prevent misuse?",
+     "options": [
+      "The full chat transcript from when you first built and tuned the prompt",
+      "A note of which document types it was tested on, and when to do the job by hand",
+      "A list of every model you tried, with the reasons each one was rejected",
+      "Your contact details, so colleagues can ask you whenever a result looks odd"
+     ],
+     "correct": 1,
+     "explanation": "A card should state its scope: what the workflow has been tested on and when not to use it. Otherwise people apply it to cases it was never checked for."
     }
    ]
   },
@@ -223,6 +256,17 @@
      ],
      "correct": 1,
      "explanation": "A seeded error tests the review itself, not just the output."
+    },
+    {
+     "text": "AI drafts welding inspection reports from inspectors' notes. Where should the reviewer spend most of their time?",
+     "options": [
+      "Checking every reject and a sample of accepts against the notes and measurements",
+      "Reading the whole report once for flow, grammar and consistent terminology",
+      "Checking that each report matches the template and has every section filled in",
+      "Comparing the report's length and level of detail with previous reports"
+     ],
+     "correct": 0,
+     "explanation": "Errors that matter sit in the accept/reject decisions and the measured values. Polished prose invites skimming."
     }
    ]
   },
@@ -281,6 +325,17 @@
      ],
      "correct": 2,
      "explanation": "1 h a year saved won't recover 25 h of setup. Frequency drives payback."
+    },
+    {
+     "text": "A pilot saved about 3 h per report on 4 reports. Leadership asks you to state the annual saving across the 200 reports the group writes each year. What should you tell them?",
+     "options": [
+      "About 600 h a year: 200 reports × 3 h, which is the figure the pilot supports",
+      "Four reports are too few; extend the pilot on comparable reports and track errors first",
+      "About 300 h a year, halving the pilot result to be safe before announcing it",
+      "No estimate is possible until the workflow has run for a full year on all reports"
+     ],
+     "correct": 1,
+     "explanation": "Four instances can't support a 200-report extrapolation. A larger pilot on comparable reports, including error and rework rates, gives a number you can defend."
     }
    ]
   },
@@ -339,6 +394,17 @@
      ],
      "correct": 3,
      "explanation": "Without an owner, workflows decay as models, tools and projects change."
+    },
+    {
+     "text": "Six months after rollout, the team's AI workflow still uses a prompt written for a tool version that has since changed. Whose job is it to update it?",
+     "options": [
+      "Whoever first notices that outputs have changed",
+      "Each user, adjusting their own copy as needed",
+      "The workflow's named owner, with re-testing",
+      "The tool vendor, through its release notes"
+     ],
+     "correct": 2,
+     "explanation": "Without a named owner, shared workflows decay. The owner updates and re-tests it for everyone."
     }
    ]
   }

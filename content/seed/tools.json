@@ -55,6 +55,17 @@
      ],
      "correct": 1,
      "explanation": "Exact arithmetic over many values belongs in a spreadsheet or code. Language models can make silent arithmetic slips, especially over long lists."
+    },
+    {
+     "text": "You need to check whether 85 pressure-gauge calibration certificates are within their recall date. Which tool fits best?",
+     "options": [
+      "A chat assistant, pasting the certificates in and asking which ones are overdue",
+      "A long-context model, loading all 85 certificates at once and asking for a list",
+      "A model that extracts each certificate's dates into a table, then a spreadsheet date check",
+      "A coding agent with access to the calibration lab's systems to fix the overdue records"
+     ],
+     "correct": 2,
+     "explanation": "Reading varied certificates is a model's strength; comparing dates is exact arithmetic for a spreadsheet."
     }
    ]
   },
@@ -112,6 +123,17 @@
      ],
      "correct": 2,
      "explanation": "Named inputs and units, a re-runnable function and one hand-worked row make the result checkable."
+    },
+    {
+     "text": "An assistant gives the hoop stress in a 24 in pipe at 900 psi with 0.375 in wall as 2,880 psi. What's the best way to check it?",
+     "options": [
+      "Ask the assistant to recalculate carefully and confirm whether its first answer was right",
+      "Compute PD/2t yourself in a spreadsheet: 900 × 24 / (2 × 0.375) = 28,800 psi",
+      "Compare it with the hoop stress from a similar pipe on another project last year",
+      "Ask a second assistant the same question and use the answer if the two agree"
+     ],
+     "correct": 1,
+     "explanation": "A one-line formula in a spreadsheet is exact and auditable, and here it shows the answer is 10 times low."
     }
    ]
   },
@@ -169,6 +191,17 @@
      ],
      "correct": 3,
      "explanation": "Tidying minutes is a low-stakes, well-defined task. Check a cheaper model on real samples; if quality holds, the savings are free."
+    },
+    {
+     "text": "You need to translate 400 short machine fault messages into Spanish for an operator panel. Errors are easy to spot in review. Which setup is most sensible?",
+     "options": [
+      "A fast, inexpensive model in batch, with a bilingual reviewer checking the results",
+      "The most capable reasoning model on every message, since safety text must be exact",
+      "A professional translation agency for all 400 messages, since AI can't translate reliably",
+      "A fast model on half the messages and the strongest model on the rest, to compare costs"
+     ],
+     "correct": 0,
+     "explanation": "Short, well-defined, easily reviewed text favours a fast model plus a human review, not the most expensive option."
     }
    ]
   },
@@ -225,6 +258,17 @@
      ],
      "correct": 0,
      "explanation": "Retrieval only sees what it retrieved. Absence in the results is not proof of absence in the document."
+    },
+    {
+     "text": "You must confirm whether a 900-page EPC contract mentions liquidated damages for performance shortfalls anywhere, under any wording. Which approach fits best?",
+     "options": [
+      "A retrieval assistant asked once, accepting its answer if no relevant passages come back",
+      "A keyword search for 'liquidated damages' and 'LDs', reading each section it finds",
+      "A chat assistant asked from general knowledge where EPC contracts usually put such clauses",
+      "A long-context pass over the whole contract asking for every such clause with section numbers"
+     ],
+     "correct": 3,
+     "explanation": "'Anywhere, under any wording' needs the whole document in view. Retrieval and keyword search can miss differently worded passages."
     }
    ]
   },
@@ -281,6 +325,17 @@
      ],
      "correct": 1,
      "explanation": "Evaluation cases must stay out of the prompt, or the score measures memorization of the answers instead of performance."
+    },
+    {
+     "text": "Your evaluation set for an RFI-drafting assistant has 40 cases, all from one building project. What is its main weakness?",
+     "options": [
+      "40 cases are too many to score by hand, so results will be inconsistent",
+      "It may not reflect other project types, so results may not hold elsewhere",
+      "RFI drafting can't be evaluated objectively, so any score is meaningless",
+      "Cases from one project are too similar to each other to be worth scoring"
+     ],
+     "correct": 1,
+     "explanation": "An evaluation set should look like the work the tool will do. Add cases from other project types before relying on the result."
     }
    ]
   },
@@ -339,6 +394,17 @@
      ],
      "correct": 2,
      "explanation": "Safety-relevant triggers should be hard rules that no model can override."
+    },
+    {
+     "text": "A two-stage workflow classifies maintenance requests: a fast model first, a strong model for uncertain cases. Which items should skip straight to a person?",
+     "options": [
+      "Items the fast model labels as low priority, so nothing minor slips past unnoticed",
+      "Items the strong model has already classified, so a person confirms its decisions",
+      "Any request mentioning a safety hazard, such as a gas smell or exposed wiring",
+      "A random 1% of all requests, to measure how often each stage gets things wrong"
+     ],
+     "correct": 2,
+     "explanation": "Safety-relevant items should follow a hard rule to a person, whatever any model decides."
     }
    ]
   }

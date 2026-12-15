@@ -53,6 +53,17 @@
      ],
      "correct": 2,
      "explanation": "Explicit units on every step make each conversion visible and checkable."
+    },
+    {
+     "text": "An AI finds the axial stress in a rod carrying 12 kip with a 0.75 in² cross-section as 16 psi. What went wrong?",
+     "options": [
+      "Nothing: 12 ÷ 0.75 = 16, and the stress is in psi because the area is in square inches",
+      "The area should be in ft², which would make the stress about 2,300 psi",
+      "12 kip is 12,000 lbf, so the stress is 16,000 psi (16 ksi), not 16 psi",
+      "The load should be converted to kN first, which gives about 71 psi"
+     ],
+     "correct": 2,
+     "explanation": "A kip is 1,000 lbf. Dropping the prefix gives an answer 1,000 times too small; carrying units through each step shows it."
     }
    ]
   },
@@ -109,6 +120,17 @@
      ],
      "correct": 3,
      "explanation": "Many decimals can make a wrong number look authoritative. Check it like any other."
+    },
+    {
+     "text": "An assistant says a 5 kW resistive heater on a 230 V single-phase supply draws 217 A. What is the quick judgment?",
+     "options": [
+      "Plausible: heaters draw a large inrush current, and 217 A covers that starting surge",
+      "An order of magnitude high: I = P / V = 5,000 / 230 ≈ 22 A",
+      "Too low: single-phase loads draw about √3 times more than this figure",
+      "It can't be judged without the heater's power factor and cable length"
+     ],
+     "correct": 1,
+     "explanation": "For a resistive load, I = P / V ≈ 21.7 A. A one-line estimate shows the answer is an order of magnitude off; resistive heaters have no significant inrush and a power factor near 1."
     }
    ]
   },
@@ -165,6 +187,17 @@
      ],
      "correct": 0,
      "explanation": "A real clause can still be the wrong edition or not apply to your situation."
+    },
+    {
+     "text": "An AI says a resin's maximum service temperature is 180 °C and links the vendor datasheet. The link opens the datasheet for a different grade of the same resin family. What should you do?",
+     "options": [
+      "Use 180 °C, since grades in the same family usually have very similar thermal limits",
+      "Ask the AI to confirm the value applies to your grade, and use it if it says yes",
+      "Find the datasheet for the exact grade you specified and confirm the value there",
+      "Use 180 °C with a 10% margin, which covers normal variation between grades"
+     ],
+     "correct": 2,
+     "explanation": "A real-looking source can still be the wrong source. Only the datasheet for the exact grade supports the number."
     }
    ]
   },
@@ -223,6 +256,17 @@
      ],
      "correct": 1,
      "explanation": "Bugs cluster at the edges. Typical inputs already passed, so they add little."
+    },
+    {
+     "text": "An AI-written function converts flow between gpm and L/s. Which test gives the most confidence?",
+     "options": [
+      "A test that the function returns a number for every value in your dataset",
+      "A test the AI wrote using values it computed with the same function",
+      "A check that the function name and docstring describe the conversion",
+      "Known values (100 gpm ≈ 6.31 L/s), a round trip back to gpm, and zero"
+     ],
+     "correct": 3,
+     "explanation": "Independent reference values, an inverse round trip and a limiting case test correctness; self-generated values don't."
     }
    ]
   },
@@ -279,6 +323,17 @@
      ],
      "correct": 2,
      "explanation": "A static check doesn't address fatigue. The wrong load case means the margin is irrelevant."
+    },
+    {
+     "text": "An AI sizes a cooling coil using the average summer air temperature for your site. What hidden assumption should you question?",
+     "options": [
+      "Whether the design should use a peak design condition, not the average",
+      "Whether the summer average was rounded to the nearest whole degree",
+      "Whether the coil manufacturer's catalogue units match the AI's units",
+      "Whether the AI used the latest version of its weather data source"
+     ],
+     "correct": 0,
+     "explanation": "Equipment is sized for design conditions, not averages. The calculation can be right and still answer the wrong question."
     }
    ]
   },
@@ -337,6 +392,17 @@
      ],
      "correct": 3,
      "explanation": "The independence of the check should scale with the consequences of an error."
+    },
+    {
+     "text": "An AI calculates the bearing load on a crane rail. Which check is most independent?",
+     "options": [
+      "Ask the same AI to recalculate it with a different step-by-step method",
+      "Have a colleague redo it by hand with loads re-taken from the crane datasheet",
+      "Run the same inputs through a second AI tool and compare the two results",
+      "Check that the AI's answer has the right units and a sensible magnitude"
+     ],
+     "correct": 1,
+     "explanation": "Independence means different inputs and a different method. Re-reading the loads from the source catches a wrong input that every repeat would copy."
     }
    ]
   }

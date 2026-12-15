@@ -53,6 +53,17 @@
      ],
      "correct": 1,
      "explanation": "Repeatability and reviewability are the point. A checked script gives consistent results."
+    },
+    {
+     "text": "Each month you check 30 supplier certificates against a fixed list of five fields, but every supplier lays out its certificate differently. Which approach fits best?",
+     "options": [
+      "A fixed script with one parser per supplier layout, updated each time a supplier changes format",
+      "A model that extracts the five fields into a table from any layout, with a script checking the values",
+      "An autonomous agent that emails suppliers to ask for the fields in a standard format each month",
+      "A chat assistant given all 30 certificates at once, asked whether everything looks acceptable"
+     ],
+     "correct": 1,
+     "explanation": "Varied layouts are where a model helps; the fixed checks are a script's job. Combining them gets flexible reading with repeatable checking."
     }
    ]
   },
@@ -109,6 +120,17 @@
      ],
      "correct": 2,
      "explanation": "Traceability makes automated reports auditable and maintainable by others."
+    },
+    {
+     "text": "Your AI-written script now produces the weekly scrap-rate report. A new product line starts next week with part numbers in a different format. What should you do first?",
+     "options": [
+      "Nothing yet; if the new part numbers break the script it will show an error you can fix then",
+      "Ask the AI to rewrite the whole script from scratch so it is designed around both formats",
+      "Add a check that fails loudly on unrecognised part numbers, and test it on a sample of the new ones",
+      "Switch the report back to manual preparation until the new line has been running a few months"
+     ],
+     "correct": 2,
+     "explanation": "Scripts tend to skip or mislabel data they weren't built for without erroring. A loud check plus a test on real samples catches it before the report goes out."
     }
    ]
   },
@@ -167,6 +189,17 @@
      ],
      "correct": 2,
      "explanation": "Converting per file from the declared unit is exact and repeatable, and recording the source unit makes the table auditable. Files with no declared unit should be reported, not guessed. 1 lbf ≈ 4.448 N."
+    },
+    {
+     "text": "Your script processed 480 strain-gauge files and logged 6 as failed (missing channels). How should the summary table treat those 6 runs?",
+     "options": [
+      "List them in a separate 'not processed' section with the reason, and keep them out of the statistics",
+      "Fill their values with the batch average so the summary statistics still cover all 480 runs",
+      "Leave them out silently, since 6 of 480 runs is too few to change any of the summary statistics in the table",
+      "Re-run the script until those files process, since transient read errors are the usual cause"
+     ],
+     "correct": 0,
+     "explanation": "Failures should be visible and excluded, not hidden or invented. A reader needs to know which runs the results cover and why some don't."
     }
    ]
   },
@@ -223,6 +256,17 @@
      ],
      "correct": 0,
      "explanation": "Least privilege: give only the access the task needs."
+    },
+    {
+     "text": "An agent drafts change-order summaries from emails and can save files. Where should it be allowed to write?",
+     "options": [
+      "Anywhere on the project drive, so it can file each summary next to the related documents",
+      "In the released-documents folder, since summaries are formal records that belong with releases",
+      "Only to a working folder, from which a person moves approved summaries into the project record",
+      "Nowhere; it should paste summaries into chat for a person to copy and file by hand each time"
+     ],
+     "correct": 2,
+     "explanation": "A working folder keeps the agent useful while keeping it away from controlled records. A person decides what becomes part of the record."
     }
    ]
   },
@@ -280,6 +324,17 @@
      ],
      "correct": 1,
      "explanation": "A parameter table is reviewable and reusable and keeps the script generic."
+    },
+    {
+     "text": "An AI-written macro exports 25 sheet-metal flat patterns for laser cutting. Which check matters most before the files go to the shop?",
+     "options": [
+      "Confirm the file names follow the shop's naming convention, so parts aren't mixed up at the machine",
+      "Ask the AI to confirm that every exported flat pattern matches its 3D model to within 0.1 mm",
+      "Check that all 25 files opened without errors in the shop's nesting software before cutting",
+      "Measure a few exported patterns against the model, checking bend allowance and units (in vs mm)"
+     ],
+     "correct": 3,
+     "explanation": "Flat patterns depend on bend allowance settings and units, which scripts can change silently. Measuring a sample against the model catches wrong defaults before material is cut."
     }
    ]
   },
@@ -336,6 +391,17 @@
      ],
      "correct": 2,
      "explanation": "Without versions, you can't tell which outputs came from which setup or reproduce a problem."
+    },
+    {
+     "text": "A nightly pipeline emails a summary of overnight alarms. One night the summary says 'no alarms', but the historian export it reads was empty because of a login failure. What design catches this?",
+     "options": [
+      "Treat an empty or unusually small input as a failure that alerts a person, not as 'no alarms'",
+      "Ask the AI step to mention when the night seems unusually quiet compared with recent nights",
+      "Have an engineer spot-check the historian directly once a week to confirm the summaries",
+      "Retry the export three times before running the summary, in case the login fails again"
+     ],
+     "correct": 0,
+     "explanation": "Absence of data and absence of events look the same unless you check. Validating input volume turns a silent failure into an alert; retries help but don't catch every cause."
     }
    ]
   }

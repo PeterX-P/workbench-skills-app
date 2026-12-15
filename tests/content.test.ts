@@ -27,6 +27,12 @@ function lengthTells(items: MCQ[]) {
   return { longestShare: longest / items.length, outliers };
 }
 
+describe("seed lessons", () => {
+  it("each have a 4-question quiz (pass = 3 of 4)", () => {
+    for (const f of files) for (const l of JSON.parse(fs.readFileSync(path.join(dir, f), "utf8")).lessons) expect([l.id, l.quiz.length]).toEqual([l.id, 4]);
+  });
+});
+
 describe("seed content: answer options don't give the answer away", () => {
   // Picking the longest option should do little better than chance (25%).
   it("test questions", () => {
@@ -60,7 +66,7 @@ describe("quiz vs test similarity check", () => {
   const REVIEWED = new Set([
     "data-f1#2|q-data-03", "data-f2#2|q-data-09", "data-p2#2|q-data-04", "data-a1#2|q-data-10", "data-a1#3|q-data-09",
     "data-a1#3|q-data-10", "verifying-f1#1|q-verifying-02", "agents-p1#3|q-agents-03", "workflow-a2#1|q-workflow-08",
-    "prompting-a2#3|q-prompting-09",
+    "prompting-a2#3|q-prompting-09", "data-f1#4|q-data-03",
   ]);
   it("seed quizzes raise no unreviewed similarity warnings", () => {
     const warnings: string[] = [];

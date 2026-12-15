@@ -53,6 +53,17 @@
      ],
      "correct": 1,
      "explanation": "Models fill gaps silently. Listing assumptions makes those gaps visible and checkable."
+    },
+    {
+     "text": "You ask for a bolt preload for a joint and get a figure in lbf when your drawings use metric fasteners. What should the next prompt state?",
+     "options": [
+      "'Please use the correct units this time, and double-check the preload against typical values.'",
+      "'Give the answer in both lbf and kN so I can pick whichever unit matches my drawing.'",
+      "'M12 class 8.8 bolt, dry steel, torque method; give preload in kN with the formula and inputs.'",
+      "'Assume standard metric bolts and recalculate the preload, keeping all other inputs the same.'"
+     ],
+     "correct": 2,
+     "explanation": "Stating the fastener size, grade, friction condition and output unit removes the defaults the model filled in."
     }
    ]
   },
@@ -109,6 +120,17 @@
      ],
      "correct": 2,
      "explanation": "Headers, units and column meanings remove guesswork about what the numbers are."
+    },
+    {
+     "text": "You want help finding why a CNC spindle's vibration alarm trips more on night shift. What should you attach?",
+     "options": [
+      "Vibration logs (mm/s RMS) with timestamps, spindle speed, shift and job ID, with column notes",
+      "A short description of when the alarms happen and what the operators have noticed so far",
+      "The machine's manual and the vibration alarm's setpoint, so the model can check the limits",
+      "A photo of the alarm screen and the maintenance log entry from the last spindle rebuild"
+     ],
+     "correct": 0,
+     "explanation": "The pattern is in the data. Timestamped readings with the variables that differ by shift let the model look for it; descriptions only produce generic causes."
     }
    ]
   },
@@ -165,6 +187,17 @@
      ],
      "correct": 3,
      "explanation": "An example fixes format and tone. Tell the model to use it for structure only, not for facts."
+    },
+    {
+     "text": "AI is drafting a method statement for replacing a bridge bearing. Which context should you leave out?",
+     "options": [
+      "The bearing replacement drawings and the jacking loads from the calculation",
+      "The site constraints: traffic management windows and access restrictions",
+      "Last year's method statement for this bridge, as a format example",
+      "Email threads debating three jacking options, one of which was rejected"
+     ],
+     "correct": 3,
+     "explanation": "Superseded options in context get mixed into the draft. Give the current design, constraints and a format example."
     }
    ]
   },
@@ -221,6 +254,17 @@
      ],
      "correct": 0,
      "explanation": "If the missing input changes the answer materially, a question is more useful than a confident guess."
+    },
+    {
+     "text": "A pump datasheet gives NPSH available as 4.2 m and the vendor quote says 3.1 m. You ask AI to confirm the pump selection. What should the prompt tell it to do?",
+     "options": [
+      "Use the vendor's 3.1 m, since the vendor knows the pump and the installation best",
+      "Use the datasheet's 4.2 m, since datasheets are controlled documents and quotes aren't",
+      "Use whichever value gives the more conservative result, and mention it in a footnote",
+      "Flag the conflict as an open question and show the selection result for both values"
+     ],
+     "correct": 3,
+     "explanation": "When sources disagree, the model should surface the conflict, not choose. Showing the result for both values tells you how much it matters."
     }
    ]
   },
@@ -277,6 +321,17 @@
      ],
      "correct": 1,
      "explanation": "Validation catches structural and range errors at scale, which manual spot checks miss."
+    },
+    {
+     "text": "Your AI extraction of 2,000 inspection records outputs dates as '03/04/2025', '4 Mar 2025' and '2025-03-04'. What is the best fix?",
+     "options": [
+      "Convert the dates by hand in a spreadsheet after each extraction run is finished",
+      "Require ISO 8601 dates (YYYY-MM-DD) in the schema, and reject records that don't parse",
+      "Ask the model to use 'a consistent date format' and check a sample of records each run",
+      "Keep the dates as free text, since people reading the records can interpret them easily"
+     ],
+     "correct": 1,
+     "explanation": "A fixed, machine-checkable format plus validation removes ambiguity such as 03/04 meaning March or April."
     }
    ]
   },
@@ -335,6 +390,17 @@
      ],
      "correct": 2,
      "explanation": "Model updates can change behavior. Test cases tell you which templates still work."
+    },
+    {
+     "text": "Two teams use copies of the same prompt template for calculation summaries, and their copies have drifted apart. What should you do?",
+     "options": [
+      "Merge them into one versioned template with test cases from both teams, then retire the copies",
+      "Let each team keep its own copy, since their calculation types are slightly different from each other",
+      "Pick the newer copy and email it to both teams, asking them to delete the older one",
+      "Ask the model to read both copies and write a combined version that does both jobs"
+     ],
+     "correct": 0,
+     "explanation": "One versioned template with both teams' test cases keeps what each needs and stops the drift."
     }
    ]
   }

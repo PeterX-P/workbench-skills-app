@@ -1,4 +1,5 @@
 "use server";
+import { getLesson } from "@/lib/content";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireUser, destroySession } from "@/lib/auth";
@@ -55,6 +56,9 @@ export async function signOut() {
 
 export async function quizSubmitAction(lessonId: string, answers: Record<string, number>) {
   const u = await requireUser();
+  // Only live lessons can be taken: drafts and items awaiting review don't reveal answers or count as mastered.
+  const lesson = getLesson(lessonId);
+  if (!lesson || lesson.status !== "active" || lesson.needs_review) return null;
   const r = submitQuiz(u, lessonId, answers);
   revalidatePath("/plan");
   return r;
