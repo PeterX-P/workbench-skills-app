@@ -1,4 +1,5 @@
 "use server";
+import { getLesson } from "@/lib/content";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireUser, destroySession } from "@/lib/auth";
@@ -42,6 +43,10 @@ export async function deleteAccount(form: FormData) {
   if (String(form.get("confirm")) !== "DELETE") throw new Error("Type DELETE to confirm");
   db.transaction(() => {
     db.prepare("DELETE FROM reports WHERE reporter_id = ?").run(u.id);
+    // Rows keyed by email address rather than user id: sent-email log, sign-in links and sign-in requests.
+    db.prepare("DELETE FROM email_outbox WHERE to_email = ?").run(u.email);
+    db.prepare("DELETE FROM login_tokens WHERE email = ?").run(u.email);
+    db.prepare("DELETE FROM login_requests WHERE email = ?").run(u.email);
     db.prepare("DELETE FROM users WHERE id = ?").run(u.id); // cascades to every user-owned table
   })();
   await destroySession();
@@ -55,6 +60,9 @@ export async function signOut() {
 
 export async function quizSubmitAction(lessonId: string, answers: Record<string, number>) {
   const u = await requireUser();
+  // Only live lessons can be taken: drafts and items awaiting review don't reveal answers or count as mastered.
+  const lesson = getLesson(lessonId);
+  if (!lesson || lesson.status !== "active" || lesson.needs_review) return null;
   const r = submitQuiz(u, lessonId, answers);
   revalidatePath("/plan");
   return r;

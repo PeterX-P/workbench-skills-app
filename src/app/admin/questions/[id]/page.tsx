@@ -1,3 +1,4 @@
+import { requireAdmin } from "@/lib/auth";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import { allLessons, getQuestion } from "@/lib/content";
@@ -6,6 +7,7 @@ import { saveQuestion, retireQuestion } from "../../actions";
 import AdminForm from "@/components/AdminForm";
 
 export default async function EditQuestion({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ saved?: string }> }) {
+  await requireAdmin(); // checked here as well as in the layout, which Next.js may not re-run on navigation
   const { id } = await params;
   const { saved } = await searchParams;
   const isNew = id === "new";
@@ -34,7 +36,7 @@ export default async function EditQuestion({ params, searchParams }: { params: P
         <select name="linked_lesson_id" defaultValue={q?.linked_lesson_id ?? ""} required><option value="" disabled>Choose a lesson</option>{lessons.map((l) => <option key={l.id} value={l.id}>{areaShort(l.area)} · {l.level} · {l.title} ({l.status}{l.needs_review ? ", needs review" : ""})</option>)}</select>
         <label>Status</label>
         <select name="status" defaultValue={q?.status ?? "draft"}><option value="draft">Draft (goes live with its release)</option><option value="active">Active</option><option value="retired">Retired</option></select>
-        <label className="check" style={{ marginTop: 12 }}><input type="checkbox" name="needs_review" defaultChecked={!!q?.needs_review} /> Needs review (auto-set when a real code or standard is mentioned)</label>
+        <label className="check" style={{ marginTop: 12 }}><input type="checkbox" name="needs_review" defaultChecked={!!q?.needs_review} disabled={!!q?.needs_review} /> Needs review {q?.needs_review ? "(clear it by approving the item in the review queue)" : "(auto-set when a real code or standard is mentioned)"}</label>
       </AdminForm>
       {q && q.status !== "retired" && (
         <div className="row">

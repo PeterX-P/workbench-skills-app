@@ -50,3 +50,34 @@ describe("plan generator", () => {
     expect(p.items.every((i) => !mastered.has(i.lesson.id))).toBe(true);
   });
 });
+
+describe("prerequisites below the user's level", () => {
+  // Practitioner and Advanced lessons that require a Foundation lesson (as in the seed content).
+  const ls = AREA_IDS.flatMap((a) => [
+    mk(a, "foundation", 1), mk(a, "foundation", 2),
+    mk(a, "practitioner", 1, [`${a}-f1`]), mk(a, "practitioner", 2, [`${a}-f1`]),
+    mk(a, "advanced", 1, [`${a}-f2`]), mk(a, "advanced", 2, [`${a}-p1`]),
+  ]);
+  const at = (weak: string, weakLevel: "practitioner" | "advanced", score: number) =>
+    AREA_IDS.map((a) => (a === weak ? { area: a, score, level: weakLevel } : { area: a, score: 80, level: "advanced" as const }));
+
+  it("a Practitioner user gets their level's lessons even without the Foundation prerequisite", () => {
+    const p = buildPlan({ lessons: ls, mastered: new Set(), areaScores: at("data", "practitioner", 60), missedLessonReasons: new Map(), newThisMonth: new Set() });
+    const ids = p.items.map((i) => i.lesson.id);
+    expect(ids).toContain("data-p1");
+    expect(ids).toContain("data-p2");
+    expect(p.items.filter((i) => i.lesson.area === "data").length).toBe(4);
+  });
+  it("an Advanced user gets Advanced lessons whose prerequisites are lower-level", () => {
+    const p = buildPlan({ lessons: ls, mastered: new Set(), areaScores: at("workflow", "advanced", 72), missedLessonReasons: new Map(), newThisMonth: new Set() });
+    const ids = p.items.map((i) => i.lesson.id);
+    expect(ids).toContain("workflow-a1");
+    expect(ids).toContain("workflow-a2");
+  });
+  it("still enforces a prerequisite at the user's own level", () => {
+    const own = [...ls.filter((l) => l.area !== "tools"), mk("tools", "practitioner", 1), mk("tools", "practitioner", 2, ["tools-p1"])];
+    const p = buildPlan({ lessons: own, mastered: new Set(), areaScores: at("tools", "practitioner", 50), missedLessonReasons: new Map(), newThisMonth: new Set() });
+    const ids = p.items.map((i) => i.lesson.id);
+    expect(ids.indexOf("tools-p1")).toBeLessThan(ids.indexOf("tools-p2"));
+  });
+});

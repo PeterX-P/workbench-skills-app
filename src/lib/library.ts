@@ -16,15 +16,22 @@ const BASE = `SELECT p.*, u.name AS author_name,
   (SELECT COUNT(*) FROM comments c WHERE c.post_id = p.id AND c.status = 'published') AS comments
   FROM posts p LEFT JOIN users u ON u.id = p.user_id`;
 
+/** Escape LIKE wildcards so a search for "50%" or "a_b" matches those characters literally. */
+export function likeEscape(s: string): string { return s.replace(/[\\%_]/g, (c) => "\\" + c); }
+
 export type PostFilter = { discipline?: string; area?: string; tool?: string; q?: string; sort?: "new" | "worked" };
 export function listPosts(f: PostFilter): Post[] {
   const where = ["p.status = 'published'"]; const args: unknown[] = [];
   if (f.discipline) { where.push("p.discipline = ?"); args.push(f.discipline); }
   if (f.area) { where.push("EXISTS (SELECT 1 FROM json_each(p.areas) WHERE value = ?)"); args.push(f.area); }
-  if (f.tool) { where.push("p.tools LIKE ?"); args.push(`%${f.tool}%`); }
+  if (f.tool) { where.push("p.tools LIKE ? ESCAPE '\\'"); args.push(`%${likeEscape(f.tool)}%`); }
   if (f.q) {
     const terms = f.q.split(/\s+/).filter(Boolean).slice(0, 6);
-    for (const t of terms) { where.push("(p.title LIKE ? OR p.task LIKE ? OR p.tools LIKE ? OR p.workflow LIKE ? OR p.result LIKE ? OR p.watch_out LIKE ?)"); args.push(...Array(6).fill(`%${t}%`)); }
+    for (const t of terms) {
+      const cols = ["p.title", "p.task", "p.tools", "p.workflow", "p.result", "p.watch_out"];
+      where.push(`(${cols.map((c) => `${c} LIKE ? ESCAPE '\\'`).join(" OR ")})`);
+      args.push(...Array(cols.length).fill(`%${likeEscape(t)}%`));
+    }
   }
   const order = f.sort === "worked" ? "worked DESC, p.created_at DESC" : "p.created_at DESC";
   return (db.prepare(`${BASE} WHERE ${where.join(" AND ")} ORDER BY ${order} LIMIT 100`).all(...args) as Record<string, unknown>[]).map(rowToPost);

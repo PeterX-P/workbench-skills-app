@@ -81,11 +81,11 @@ export function publishBlockers(releaseId: string): string[] {
   return b;
 }
 
-export async function publishRelease(releaseId: string): Promise<{ ok: boolean; blockers: string[]; emailed: number }> {
+export async function publishRelease(releaseId: string): Promise<{ ok: boolean; blockers: string[]; queued: number }> {
   const rel = getRelease(releaseId);
-  if (!rel || rel.status !== "draft") return { ok: false, blockers: ["This release is not a draft."], emailed: 0 };
+  if (!rel || rel.status !== "draft") return { ok: false, blockers: ["This release is not a draft."], queued: 0 };
   const blockers = publishBlockers(releaseId);
-  if (blockers.length) return { ok: false, blockers, emailed: 0 };
+  if (blockers.length) return { ok: false, blockers, queued: 0 };
   const now = nowIso();
   const items = releaseItems(releaseId);
   db.transaction(() => {
@@ -96,26 +96,54 @@ export async function publishRelease(releaseId: string): Promise<{ ok: boolean; 
     db.prepare("UPDATE releases SET status = 'published', published_at = ? WHERE id = ?").run(now, releaseId);
   })();
   insertNewLessonsIntoActivePlans(items.newLessons.map((l) => l.id));
-  const emailed = await sendMonthlyRefreshEmails(releaseId, [...new Set(items.newQuestions.map((q) => q.area))]);
-  return { ok: true, blockers: [], emailed };
+  const queued = queueMonthlyRefreshEmails(releaseId);
+  return { ok: true, blockers: [], queued };
 }
 
-async function sendMonthlyRefreshEmails(releaseId: string, newAreas: string[]): Promise<number> {
-  const rel = getRelease(releaseId)!;
-  const users = db.prepare("SELECT id, email, unsubscribe_token FROM users WHERE email_monthly = 1").all() as { id: string; email: string; unsubscribe_token: string }[];
-  let n = 0;
-  for (const u of users) {
-    const s = scoreSummary(u.id);
-    if (!s.areas.length) continue;
-    const areas = AREA_IDS.filter((a) => newAreas.includes(a)).map(areaName);
-    const fresh = s.overallFreshness === "stale" ? "Stale" : s.overallFreshness === "aging" ? "Aging" : "Current";
-    const lead = areas.length ? `New topics in ${areas.join(", ")} since your last test.` : "New lessons and a new monthly update are out.";
-    await sendEmail({
-      to: u.email, kind: "monthly", subject: `${rel.title}: what changed, and your ${SCORE_NAME} is now ${fresh}`,
-      text: `${lead} Your ${SCORE_NAME} is now ${fresh}.\n\nWhat changed this month: ${appUrl()}/whats-new/${rel.slug}\nQuick retake: ${appUrl()}/progress\n\n— ${APP_NAME}`,
-      unsubscribe: unsubscribeUrl(u.unsubscribe_token, "monthly"),
-    });
-    n++;
+/**
+ * Publishing only queues the monthly emails (one row per opted-in user who has a score); the cron job sends
+ * them in batches. A slow or failing mail server can't time out the publish, and a rerun never double-sends.
+ */
+function queueMonthlyRefreshEmails(releaseId: string): number {
+  return db.prepare(`INSERT OR IGNORE INTO email_queue (user_id, kind, ref_id, created_at)
+    SELECT u.id, 'monthly', ?, ? FROM users u WHERE u.email_monthly = 1 AND EXISTS (SELECT 1 FROM area_scores s WHERE s.user_id = u.id)`)
+    .run(releaseId, nowIso()).changes;
+}
+
+function monthlyEmailFor(u: { email: string; unsubscribe_token: string; id: string }, releaseId: string) {
+  const rel = getRelease(releaseId);
+  if (!rel) return null;
+  const s = scoreSummary(u.id);
+  if (!s.areas.length) return null;
+  const newAreas = [...new Set(releaseItems(releaseId).newQuestions.map((q) => q.area))];
+  const areas = AREA_IDS.filter((a) => newAreas.includes(a)).map(areaName);
+  const fresh = s.overallFreshness === "stale" ? "Stale" : s.overallFreshness === "aging" ? "Aging" : "Current";
+  const lead = areas.length ? `New topics in ${areas.join(", ")} since your last test.` : "New lessons and a new monthly update are out.";
+  return {
+    to: u.email, kind: "monthly", subject: `${rel.title}: what changed, and your ${SCORE_NAME} is now ${fresh}`,
+    text: `${lead} Your ${SCORE_NAME} is now ${fresh}.\n\nWhat changed this month: ${appUrl()}/whats-new/${rel.slug}\nQuick retake: ${appUrl()}/progress\n\n— ${APP_NAME}`,
+    unsubscribe: unsubscribeUrl(u.unsubscribe_token, "monthly"),
+  };
+}
+
+/** Send up to `limit` queued emails. Called by the hourly cron job; returns how many were sent. */
+export async function sendQueuedEmails(limit = 200): Promise<{ sent: number; failed: number; remaining: number }> {
+  const rows = db.prepare(`SELECT q.id, q.kind, q.ref_id, q.attempts, u.id AS user_id, u.email, u.unsubscribe_token, u.email_monthly
+    FROM email_queue q JOIN users u ON u.id = q.user_id WHERE q.status = 'pending' ORDER BY q.id LIMIT ?`).all(limit) as
+    { id: number; kind: string; ref_id: string; attempts: number; user_id: string; email: string; unsubscribe_token: string; email_monthly: number }[];
+  let sent = 0, failed = 0;
+  for (const r of rows) {
+    const mail = r.kind === "monthly" && r.email_monthly ? monthlyEmailFor({ id: r.user_id, email: r.email, unsubscribe_token: r.unsubscribe_token }, r.ref_id) : null;
+    if (!mail) { db.prepare("UPDATE email_queue SET status = 'sent', sent_at = ? WHERE id = ?").run(nowIso(), r.id); continue; } // nothing to send (unsubscribed meanwhile)
+    const status = await sendEmail(mail);
+    if (status === "failed") {
+      failed++;
+      db.prepare("UPDATE email_queue SET attempts = attempts + 1, status = CASE WHEN attempts + 1 >= 5 THEN 'failed' ELSE 'pending' END WHERE id = ?").run(r.id);
+    } else {
+      sent++;
+      db.prepare("UPDATE email_queue SET status = 'sent', sent_at = ? WHERE id = ?").run(nowIso(), r.id);
+    }
   }
-  return n;
+  const remaining = (db.prepare("SELECT COUNT(*) AS n FROM email_queue WHERE status = 'pending'").get() as { n: number }).n;
+  return { sent, failed, remaining };
 }

@@ -1,6 +1,6 @@
 import nodemailer from "nodemailer";
 import { db, nowIso } from "./db";
-import { appUrl } from "./auth";
+import { appUrl, devLoginLinksEnabled } from "./auth";
 
 let transport: ReturnType<typeof nodemailer.createTransport> | null | undefined;
 function getTransport() {
@@ -16,7 +16,13 @@ export function unsubscribeUrl(token: string, kind: string) {
  * Send an email. Without SMTP configured, the email is written to the outbox table (Admin > Outbox)
  * and the server console, so flows can be tested locally.
  */
-export async function sendEmail(opts: { to: string; kind: string; subject: string; text: string; unsubscribe?: string }) {
+export const REDACTED_BODY = "[Not stored: this email contained a sign-in link. Sign-in links are never kept in the outbox.]";
+
+/**
+ * `sensitive` emails (sign-in links) are sent but never written to the outbox, and only printed to the
+ * console during local testing, so nobody with admin or database access can reuse a link.
+ */
+export async function sendEmail(opts: { to: string; kind: string; subject: string; text: string; unsubscribe?: string; sensitive?: boolean }) {
   const body = opts.unsubscribe ? `${opts.text}\n\n—\nUnsubscribe from these emails in one click: ${opts.unsubscribe}\nChange email settings: ${appUrl()}/profile` : opts.text;
   const t = getTransport();
   let status = "logged";
@@ -32,8 +38,10 @@ export async function sendEmail(opts: { to: string; kind: string; subject: strin
       status = "failed";
     }
   } else {
-    console.log(`\n[email:${opts.kind}] to=${opts.to}\nSubject: ${opts.subject}\n${body}\n`);
+    if (!opts.sensitive || devLoginLinksEnabled()) console.log(`\n[email:${opts.kind}] to=${opts.to}\nSubject: ${opts.subject}\n${body}\n`);
+    else console.log(`\n[email:${opts.kind}] to=${opts.to}: not sent (no SMTP configured). For local testing, run the dev server with SHOW_DEV_LOGIN_LINK=1 and a localhost APP_URL.\n`);
   }
   db.prepare("INSERT INTO email_outbox (to_email, kind, subject, body, status, created_at) VALUES (?, ?, ?, ?, ?, ?)")
-    .run(opts.to, opts.kind, opts.subject, body, status, nowIso());
+    .run(opts.to, opts.kind, opts.subject, opts.sensitive ? REDACTED_BODY : body, status, nowIso());
+  return status;
 }

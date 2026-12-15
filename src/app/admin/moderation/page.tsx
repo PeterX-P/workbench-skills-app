@@ -1,3 +1,4 @@
+import { requireAdmin } from "@/lib/auth";
 import Link from "next/link";
 import { db } from "@/lib/db";
 import { moderatePost, resolveReport } from "../actions";
@@ -6,7 +7,8 @@ import { fmtDate } from "@/lib/time";
 
 export const metadata = { title: "Admin · Moderation" };
 
-export default function Moderation() {
+export default async function Moderation() {
+  await requireAdmin(); // checked here as well as in the layout, which Next.js may not re-run on navigation
   const held = db.prepare("SELECT p.id, p.title, p.discipline, p.created_at, p.task, u.name, u.email FROM posts p LEFT JOIN users u ON u.id = p.user_id WHERE p.status = 'pending' ORDER BY p.created_at").all() as { id: string; title: string; discipline: string; created_at: string; task: string; name: string | null; email: string }[];
   const reports = db.prepare(`SELECT r.id, r.target_type, r.target_id, r.reason, r.created_at,
       CASE r.target_type WHEN 'post' THEN (SELECT title FROM posts WHERE id = r.target_id) ELSE (SELECT body FROM comments WHERE id = r.target_id) END AS content,

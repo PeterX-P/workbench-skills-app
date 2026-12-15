@@ -52,14 +52,29 @@ export function similarity(a: string, b: string): number {
   const ta = tokens(a), tb = tokens(b);
   return Math.max(cosine(tf(ta), tf(tb)), jaccard(bigrams(ta), bigrams(tb)) * 1.5);
 }
-export const SIMILARITY_WARN = 0.55;
-export function findSimilarTestQuestions(quizText: string, limit = 3) {
-  const qs = db.prepare("SELECT id, text, options FROM questions").all() as { id: string; text: string; options: string }[];
+/**
+ * Paraphrases share few exact words, so two signals are checked and either one warns:
+ * the whole question (text + options) and the correct answer alone. A reused scenario usually keeps
+ * the same fix even when the story is reworded. Thresholds were tuned so that every paraphrase found in
+ * the launch review is flagged. This is a heuristic: a warning asks an admin to look, it doesn't block.
+ */
+export const SIMILARITY_WARN = 0.42;
+export const ANSWER_SIMILARITY_WARN = 0.44;
+type MCQ = { text: string; options: string[]; correct: number };
+export function quizVsTestSimilarity(quiz: MCQ, test: MCQ): { score: number; answerScore: number; warn: boolean } {
+  const score = similarity(quiz.text + " " + quiz.options.join(" "), test.text + " " + test.options.join(" "));
+  const answerScore = similarity(quiz.options[quiz.correct] ?? "", test.options[test.correct] ?? "");
+  return { score, answerScore, warn: score >= SIMILARITY_WARN || answerScore >= ANSWER_SIMILARITY_WARN };
+}
+const describeSim = (r: { score: number; answerScore: number }) => `similarity ${r.score.toFixed(2)}, correct answers ${r.answerScore.toFixed(2)}`;
+export function findSimilarTestQuestions(quiz: MCQ, limit = 3) {
+  const qs = db.prepare("SELECT id, text, options, correct FROM questions").all() as { id: string; text: string; options: string; correct: number }[];
   return qs
-    .map((q) => ({ id: q.id, text: q.text, score: similarity(quizText, q.text + " " + parseJson<string[]>(q.options, []).join(" ")) }))
-    .filter((r) => r.score >= SIMILARITY_WARN)
-    .sort((x, y) => y.score - x.score)
-    .slice(0, limit);
+    .map((q) => ({ id: q.id, text: q.text, ...quizVsTestSimilarity(quiz, { text: q.text, options: parseJson<string[]>(q.options, []), correct: q.correct }) }))
+    .filter((r) => r.warn)
+    .sort((x, y) => Math.max(y.score, y.answerScore) - Math.max(x.score, x.answerScore))
+    .slice(0, limit)
+    .map((r) => ({ ...r, label: describeSim(r) }));
 }
 
 // ---- Validation ----
@@ -115,7 +130,8 @@ function questionFlag(q: QuestionInput) {
 /** Upsert a lesson and its quiz. New items join `releaseId` as drafts; existing items keep status and get a version bump if changed. */
 export function upsertLesson(l: LessonInput, opts: { releaseId: string | null; status?: string }) {
   const existing = db.prepare("SELECT * FROM lessons WHERE id = ?").get(l.id) as Record<string, unknown> | undefined;
-  const flag = lessonFlag(l);
+  // A flag is only ever cleared by an approval in the review queue (which is logged), never by an edit or import.
+  const flag = lessonFlag(l) || (existing?.needs_review ? 1 : 0);
   const fields = {
     area: l.area, level: l.level, title: l.title, concept: l.concept,
     examples: JSON.stringify(l.examples), try_it: l.try_it, pitfalls: JSON.stringify(l.pitfalls),
@@ -136,6 +152,8 @@ export function upsertLesson(l: LessonInput, opts: { releaseId: string | null; s
       db.prepare(`UPDATE lessons SET area=@area, level=@level, title=@title, concept=@concept, examples=@examples, try_it=@try_it,
         pitfalls=@pitfalls, prerequisites=@prerequisites, needs_review=@needs_review, version=version+1, updated_at=@updated_at WHERE id=@id`)
         .run({ id: l.id, ...fields, needs_review: flag, updated_at: now });
+    } else if (flag && !existing.needs_review) {
+      db.prepare("UPDATE lessons SET needs_review = 1, updated_at = ? WHERE id = ?").run(now, l.id);
     }
   }
   // Quiz questions: keep stable ids (lessonId-q1..) so review records survive edits.
@@ -147,7 +165,8 @@ export function upsertLesson(l: LessonInput, opts: { releaseId: string | null; s
 
 export function upsertQuestion(q: QuestionInput, opts: { releaseId: string | null; status?: string }) {
   const existing = db.prepare("SELECT * FROM questions WHERE id = ?").get(q.id) as Record<string, unknown> | undefined;
-  const flag = questionFlag(q);
+  // A flag is only ever cleared by an approval in the review queue (which is logged), never by an edit or import.
+  const flag = questionFlag(q) || (existing?.needs_review ? 1 : 0);
   const fields = {
     area: q.area, difficulty: q.difficulty, disciplines: JSON.stringify(q.disciplines), topic: q.topic, text: q.text,
     options: JSON.stringify(q.options), correct: q.correct, explanation: q.explanation, linked_lesson_id: q.linked_lesson_id,
@@ -164,6 +183,8 @@ export function upsertQuestion(q: QuestionInput, opts: { releaseId: string | nul
       db.prepare(`UPDATE questions SET area=@area, difficulty=@difficulty, disciplines=@disciplines, topic=@topic, text=@text, options=@options,
         correct=@correct, explanation=@explanation, linked_lesson_id=@linked_lesson_id, needs_review=@needs_review, version=version+1, updated_at=@updated_at WHERE id=@id`)
         .run({ id: q.id, ...fields, needs_review: flag, updated_at: now });
+    } else if (flag && !existing.needs_review) {
+      db.prepare("UPDATE questions SET needs_review = 1, updated_at = ? WHERE id = ?").run(now, q.id);
     }
   }
 }
@@ -185,16 +206,16 @@ export function importContent(json: { lessons?: LessonInput[]; questions?: Quest
   if (errors.length) return { errors, warnings, lessons: 0, questions: 0, flagged };
 
   // Similarity check of lesson quiz questions against all test questions (existing + incoming).
-  const testTexts = [
-    ...(db.prepare("SELECT id, text, options FROM questions").all() as { id: string; text: string; options: string }[])
+  const tests: ({ id: string } & MCQ)[] = [
+    ...(db.prepare("SELECT id, text, options, correct FROM questions").all() as { id: string; text: string; options: string; correct: number }[])
       .filter((q) => !questions.some((n) => n.id === q.id))
-      .map((q) => ({ id: q.id, t: q.text + " " + parseJson<string[]>(q.options, []).join(" ") })),
-    ...questions.map((q) => ({ id: q.id, t: q.text + " " + q.options.join(" ") })),
+      .map((q) => ({ id: q.id, text: q.text, options: parseJson<string[]>(q.options, []), correct: q.correct })),
+    ...questions.map((q) => ({ id: q.id, text: q.text, options: q.options, correct: q.correct })),
   ];
   for (const l of lessons) l.quiz.forEach((qq, i) => {
-    for (const t of testTexts) {
-      const s = similarity(qq.text + " " + qq.options.join(" "), t.t);
-      if (s >= SIMILARITY_WARN) warnings.push(`Lesson ${l.id} quiz ${i + 1} looks similar to test question ${t.id} (similarity ${s.toFixed(2)}). Quiz questions must be new scenarios.`);
+    for (const t of tests) {
+      const r = quizVsTestSimilarity(qq, t);
+      if (r.warn) warnings.push(`Lesson ${l.id} quiz ${i + 1} looks similar to test question ${t.id} (${describeSim(r)}). Quiz questions must be new scenarios, not reused or paraphrased test questions.`);
     }
   });
 

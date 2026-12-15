@@ -1,6 +1,8 @@
+import { requireAdmin } from "@/lib/auth";
 import { db } from "@/lib/db";
 export const metadata = { title: "Admin · Email outbox" };
-export default function Outbox() {
+export default async function Outbox() {
+  await requireAdmin(); // checked here as well as in the layout, which Next.js may not re-run on navigation
   const rows = db.prepare("SELECT * FROM email_outbox ORDER BY id DESC LIMIT 100").all() as { id: number; to_email: string; kind: string; subject: string; body: string; status: string; created_at: string }[];
   return (
     <div>

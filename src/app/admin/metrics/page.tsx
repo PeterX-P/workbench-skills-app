@@ -1,3 +1,4 @@
+import { requireAdmin } from "@/lib/auth";
 import { areaShort } from "@/lib/constants";
 import { avgRetakeChange, bankHealth, lessonPassRates, planCompletion, questionAccuracy, retakeRateAfterRefresh, shareWhoPosted, week4Retention, weeklyActiveUsers } from "@/lib/metrics";
 
@@ -5,7 +6,8 @@ export const metadata = { title: "Admin · Metrics" };
 export const dynamic = "force-dynamic";
 const pct = (x: number) => `${Math.round(x * 100)}%`;
 
-export default function Metrics() {
+export default async function Metrics() {
+  await requireAdmin(); // checked here as well as in the layout, which Next.js may not re-run on navigation
   const wau = weeklyActiveUsers();
   const posted = shareWhoPosted();
   const plans = planCompletion();

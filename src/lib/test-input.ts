@@ -1,7 +1,7 @@
 import { AREA_IDS } from "./constants";
 import type { Answer, TestKind } from "./test-engine";
 
-export function parseTestBody(body: unknown): { kind: TestKind; area: string | null; seed: string; answers: Answer[]; startedAt?: string; finishedAt?: string } | null {
+export function parseTestBody(body: unknown): { kind: TestKind; area: string | null; seed: string; answers: Answer[]; startedAt?: string; finishedAt?: string; token?: string } | null {
   if (!body || typeof body !== "object") return null;
   const b = body as Record<string, unknown>;
   const kind = b.kind === "retake" ? "retake" : b.kind === "full" ? "full" : null;
@@ -15,5 +15,5 @@ export function parseTestBody(body: unknown): { kind: TestKind; area: string | n
     answers.push({ qid: a.qid, choice: Math.floor(a.choice), ms: typeof a.ms === "number" ? Math.max(0, Math.round(a.ms)) : undefined, at: typeof a.at === "string" && !isNaN(Date.parse(a.at)) ? new Date(a.at).toISOString() : undefined });
   }
   const iso = (v: unknown) => (typeof v === "string" && !isNaN(Date.parse(v)) ? new Date(v).toISOString() : undefined);
-  return { kind, area, seed: typeof b.seed === "string" ? b.seed.slice(0, 64) : "seed", answers, startedAt: iso(b.startedAt), finishedAt: iso(b.finishedAt) };
+  return { kind, area, seed: typeof b.seed === "string" ? b.seed.slice(0, 64) : "seed", answers, startedAt: iso(b.startedAt), finishedAt: iso(b.finishedAt), token: typeof b.token === "string" ? b.token : undefined };
 }

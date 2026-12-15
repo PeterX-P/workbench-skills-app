@@ -244,3 +244,38 @@ CREATE TABLE IF NOT EXISTS page_visits (
   day TEXT NOT NULL,                  -- UTC day, for WAU/retention
   PRIMARY KEY (user_id, day)
 );
+
+-- Server-side settings, e.g. the secret that signs test tokens (generated on first use).
+CREATE TABLE IF NOT EXISTS app_settings (
+  key TEXT PRIMARY KEY,
+  value TEXT NOT NULL
+);
+
+-- Each finished test token is saved once, so a retried or repeated finish/claim returns the same attempt.
+CREATE TABLE IF NOT EXISTS used_test_tokens (
+  sig TEXT PRIMARY KEY,
+  attempt_id TEXT NOT NULL REFERENCES attempts(id) ON DELETE CASCADE,
+  created_at TEXT NOT NULL
+);
+
+-- Sign-in link requests, for rate limiting (rows older than a day are pruned).
+CREATE TABLE IF NOT EXISTS login_requests (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  email TEXT NOT NULL,
+  ip TEXT,
+  created_at TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_login_requests_email ON login_requests(email, created_at);
+
+-- Emails waiting to be sent by the cron job (monthly refresh emails are queued when a release is published).
+CREATE TABLE IF NOT EXISTS email_queue (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  kind TEXT NOT NULL,
+  ref_id TEXT,                        -- e.g. the release id
+  status TEXT NOT NULL DEFAULT 'pending', -- pending | sent | failed
+  attempts INTEGER NOT NULL DEFAULT 0,
+  created_at TEXT NOT NULL,
+  sent_at TEXT,
+  UNIQUE (user_id, kind, ref_id)
+);

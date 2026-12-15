@@ -18,6 +18,9 @@ export function getDb(): Database.Database {
     db.pragma("journal_mode = WAL");
     db.pragma("foreign_keys = ON");
     db.exec(SCHEMA);
+    // Earlier versions stored sign-in links in the outbox; scrub any that are still there.
+    db.prepare("UPDATE email_outbox SET body = ? WHERE kind = 'magic_link' AND body LIKE '%/api/auth/verify?token=%'")
+      .run("[Not stored: this email contained a sign-in link. Sign-in links are never kept in the outbox.]");
     globalThis.__db = db;
   }
   return globalThis.__db;

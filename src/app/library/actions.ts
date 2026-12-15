@@ -37,6 +37,9 @@ export async function createPost(_prev: FormState, form: FormData): Promise<Form
 
 export async function react(postId: string, kind: "worked" | "failed") {
   const u = await requireUser();
+  if (kind !== "worked" && kind !== "failed") return;
+  const post = db.prepare("SELECT status FROM posts WHERE id = ?").get(postId) as { status: string } | undefined;
+  if (!post || post.status !== "published") return;
   const existing = db.prepare("SELECT kind FROM reactions WHERE post_id = ? AND user_id = ?").get(postId, u.id) as { kind: string } | undefined;
   if (existing?.kind === kind) db.prepare("DELETE FROM reactions WHERE post_id = ? AND user_id = ?").run(postId, u.id);
   else db.prepare("INSERT INTO reactions (post_id, user_id, kind, created_at) VALUES (?, ?, ?, ?) ON CONFLICT(post_id, user_id) DO UPDATE SET kind = excluded.kind").run(postId, u.id, kind, nowIso());
@@ -53,6 +56,10 @@ export async function addComment(_prev: FormState, form: FormData): Promise<Form
   if (accountAgeHours(u.created_at) < LIMITS.linkMinAgeHours && containsLink(body)) return { error: "New accounts can't include links for the first 24 hours." };
   const post = db.prepare("SELECT status FROM posts WHERE id = ?").get(postId) as { status: string } | undefined;
   if (!post || post.status !== "published") return { error: "This post isn't open for comments." };
+  if (parentId) {
+    const parent = db.prepare("SELECT post_id FROM comments WHERE id = ?").get(parentId) as { post_id: string } | undefined;
+    if (!parent || parent.post_id !== postId) return { error: "That reply thread no longer exists." };
+  }
   db.prepare("INSERT INTO comments (id, post_id, user_id, parent_id, body, created_at) VALUES (?, ?, ?, ?, ?, ?)").run(newId("c_"), postId, u.id, parentId, body, nowIso());
   revalidatePath(`/library/${postId}`);
   return { ok: "Posted." };

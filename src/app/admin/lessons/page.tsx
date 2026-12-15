@@ -1,3 +1,4 @@
+import { requireAdmin } from "@/lib/auth";
 import Link from "next/link";
 import { allLessons } from "@/lib/content";
 import { db } from "@/lib/db";
@@ -5,7 +6,8 @@ import { areaShort } from "@/lib/constants";
 
 export const metadata = { title: "Admin · Lessons" };
 
-export default function AdminLessons() {
+export default async function AdminLessons() {
+  await requireAdmin(); // checked here as well as in the layout, which Next.js may not re-run on navigation
   const pass = new Map((db.prepare("SELECT lesson_id, COUNT(*) n, AVG(passed) rate FROM quiz_attempts GROUP BY lesson_id").all() as { lesson_id: string; n: number; rate: number }[]).map((r) => [r.lesson_id, r]));
   const linked = new Map((db.prepare("SELECT linked_lesson_id id, COUNT(*) n FROM questions WHERE status != 'retired' GROUP BY linked_lesson_id").all() as { id: string; n: number }[]).map((r) => [r.id, r.n]));
   return (

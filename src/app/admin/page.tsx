@@ -1,3 +1,4 @@
+import { requireAdmin } from "@/lib/auth";
 import Link from "next/link";
 import { db } from "@/lib/db";
 import { LIVE } from "@/lib/content";
@@ -6,7 +7,8 @@ import { currentDraftRelease } from "@/lib/releases";
 export const metadata = { title: "Admin" };
 const n = (sql: string) => (db.prepare(sql).get() as { n: number }).n;
 
-export default function AdminHome() {
+export default async function AdminHome() {
+  await requireAdmin(); // checked here as well as in the layout, which Next.js may not re-run on navigation
   const draft = currentDraftRelease();
   const stats = [
     ["Live test questions", n(`SELECT COUNT(*) n FROM questions WHERE ${LIVE}`)],

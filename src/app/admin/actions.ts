@@ -5,7 +5,7 @@ import { requireAdmin } from "@/lib/auth";
 import { db, nowIso } from "@/lib/db";
 import { approveItem, findSimilarTestQuestions, getLesson, getQuestion, importContent, mentionsRealStandard, upsertLesson, upsertQuestion, validateLesson, validateQuestion, type LessonInput, type QuestionInput } from "@/lib/content";
 import { DISCIPLINE_IDS } from "@/lib/constants";
-import { currentDraftRelease, ensureRelease, findPlaceholders, publishRelease, saveChangelog } from "@/lib/releases";
+import { currentDraftRelease, ensureRelease, findPlaceholders, getChangelog, publishRelease, saveChangelog } from "@/lib/releases";
 
 export type AdminState = { error?: string; ok?: string; warnings?: string[] } | null;
 
@@ -85,7 +85,7 @@ export async function saveLesson(_prev: AdminState, form: FormData): Promise<Adm
   const status = g("status") || "draft";
   db.prepare("UPDATE lessons SET status = ?, date_published = CASE WHEN ? = 'active' AND date_published IS NULL THEN ? ELSE date_published END WHERE id = ?").run(status, status, nowIso(), id);
   // Similarity check against all test questions.
-  const warnings = l.quiz.flatMap((q, i) => findSimilarTestQuestions(q.text + " " + q.options.join(" ")).map((s) => `Quiz question ${i + 1} looks like test question ${s.id} (similarity ${s.score.toFixed(2)}). Quiz questions must be new scenarios, not reused or paraphrased test questions.`));
+  const warnings = l.quiz.flatMap((q, i) => findSimilarTestQuestions(q).map((s) => `Quiz question ${i + 1} looks like test question ${s.id} (${s.label}). Quiz questions must be new scenarios, not reused or paraphrased test questions.`));
   revalidatePath("/admin/lessons");
   if (!existing && !warnings.length) redirect(`/admin/lessons/${id}?saved=1`);
   const after = getLesson(id)!;
@@ -121,7 +121,8 @@ export async function saveChangelogAction(_prev: AdminState, form: FormData): Pr
   const featured = String(form.get("featured") || "").split(/[\s,]+/).filter(Boolean);
   if (!title || !body.trim()) return { error: "Title and body are required." };
   // Anything mentioning a real code or standard must be reviewed; admins can also flag it themselves.
-  saveChangelog(releaseId, title, body, featured, !!form.get("needs_review") || mentionsRealStandard(title + " " + body));
+  // A flag is only cleared by approving it in the review queue (logged), not by unticking it here.
+  saveChangelog(releaseId, title, body, featured, !!form.get("needs_review") || mentionsRealStandard(title + " " + body) || !!getChangelog(releaseId)?.needs_review);
   revalidatePath(`/admin/releases/${releaseId}`);
   const ph = findPlaceholders(title + "\n" + body);
   return { ok: "Saved.", warnings: ph.length ? [`${ph.length} placeholder(s) still to fill in: ${ph.slice(0, 5).join(", ")}${ph.length > 5 ? "…" : ""}`] : [] };
@@ -133,7 +134,7 @@ export async function publishReleaseAction(_prev: AdminState, form: FormData): P
   const r = await publishRelease(id);
   if (!r.ok) return { error: `Can't publish yet:\n${r.blockers.join("\n")}` };
   revalidatePath("/", "layout");
-  return { ok: `Published. Monthly refresh email sent to ${r.emailed} users.` };
+  return { ok: `Published. Monthly refresh email queued for ${r.queued} users; the hourly email job sends them.` };
 }
 
 // ---------- Moderation ----------

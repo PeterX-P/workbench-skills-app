@@ -1,3 +1,4 @@
+import { requireAdmin } from "@/lib/auth";
 import { listReleases } from "@/lib/releases";
 import { importJson } from "../actions";
 import AdminForm from "@/components/AdminForm";
@@ -12,7 +13,8 @@ const EXAMPLE = `{
     "text": "…", "options": ["…","…","…","…"], "correct": 2, "explanation": "…", "linked_lesson_id": "verify-units-1", "needs_review": false }]
 }`;
 
-export default function ImportPage() {
+export default async function ImportPage() {
+  await requireAdmin(); // checked here as well as in the layout, which Next.js may not re-run on navigation
   const drafts = listReleases().filter((r) => r.status === "draft");
   return (
     <div>

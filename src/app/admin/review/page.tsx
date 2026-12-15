@@ -1,3 +1,4 @@
+import { requireAdmin } from "@/lib/auth";
 import Link from "next/link";
 import { db } from "@/lib/db";
 import { approve } from "../actions";
@@ -6,7 +7,8 @@ import { mentionsRealStandard } from "@/lib/content";
 
 export const metadata = { title: "Admin · Review queue" };
 
-export default function ReviewQueue() {
+export default async function ReviewQueue() {
+  await requireAdmin(); // checked here as well as in the layout, which Next.js may not re-run on navigation
   const qs = db.prepare("SELECT id, area, topic, text, explanation FROM questions WHERE needs_review = 1 AND status != 'retired' ORDER BY area, id").all() as { id: string; area: string; topic: string; text: string; explanation: string }[];
   const ls = db.prepare("SELECT id, area, level, title FROM lessons WHERE needs_review = 1 AND status != 'retired' ORDER BY area, id").all() as { id: string; area: string; level: string; title: string }[];
   const cl = db.prepare("SELECT c.id, c.title, r.id AS release_id FROM changelog_posts c JOIN releases r ON r.id = c.release_id WHERE c.needs_review = 1").all() as { id: string; title: string; release_id: string }[];
