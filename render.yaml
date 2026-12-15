@@ -1,0 +1,28 @@
+# Private preview on Render's free plan (no payment method needed).
+# Deploy: https://render.com/deploy?repo=https://github.com/peterx-p/workbench-skills-app/tree/claude/project-thread-ndyhro
+# Open the site through /preview/<PREVIEW_KEY> (signs in as the demo admin) or /preview/<PREVIEW_KEY>?as=guest.
+# Free instances sleep after 15 idle minutes and their disk is wiped on restart, so the database is re-seeded
+# at boot and anything done in the preview (accounts, scores, posts) is temporary.
+services:
+  - type: web
+    name: workbench-preview-34b559c2
+    runtime: node
+    plan: free
+    branch: claude/project-thread-ndyhro
+    autoDeployTrigger: commit
+    buildCommand: npm ci --include=dev && npm run build
+    startCommand: npm run start:preview
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: NEXT_PUBLIC_APP_NAME
+        value: Workbench
+      - key: DATABASE_PATH
+        value: ./data/app.db
+      # The repo is private; this key keeps the preview closed to anyone without the link.
+      - key: PREVIEW_KEY
+        value: uz4fInsm3ycwNAxOSrvvl8gh
+      - key: TEST_TOKEN_SECRET
+        generateValue: true
+      - key: CRON_SECRET
+        generateValue: true

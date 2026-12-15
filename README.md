@@ -59,3 +59,7 @@ Stack: Next.js 16 (App Router) + TypeScript, SQLite (better-sqlite3), plain CSS 
 
 ## Not built (out of scope)
 Payments, native apps, DMs, feeds, following, public score leaderboards, AI grading of written answers.
+
+## Private preview (Render)
+
+`render.yaml` deploys a private preview on Render's free plan from branch `claude/project-thread-ndyhro`. With `PREVIEW_KEY` set, every page returns 404 until the browser opens `/preview/<PREVIEW_KEY>`, which unlocks the site for 90 days and signs in as a demo admin (`?as=guest` unlocks it signed out). `scripts/start-preview.sh` seeds the database at boot when it's missing; the free plan's disk is wiped on restart, so preview data is temporary. Without `PREVIEW_KEY` none of this is active.
