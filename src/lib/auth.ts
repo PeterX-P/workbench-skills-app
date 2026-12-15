@@ -74,14 +74,38 @@ export function createLoginToken(email: string, nextPath?: string): string {
   return token;
 }
 export function consumeLoginToken(token: string): { email: string; next: string | null } | null {
-  const row = db.prepare("SELECT * FROM login_tokens WHERE token_hash = ?").get(hash(token)) as { email: string; next_path: string | null; expires_at: string; used: number } | undefined;
-  if (!row || row.used || row.expires_at < nowIso()) return null;
-  db.prepare("UPDATE login_tokens SET used = 1 WHERE token_hash = ?").run(hash(token));
+  if (!token) return null;
+  // Mark used and check validity in one statement, so a link can't be used twice even by parallel requests.
+  const ok = db.prepare("UPDATE login_tokens SET used = 1 WHERE token_hash = ? AND used = 0 AND expires_at > ?").run(hash(token), nowIso()).changes > 0;
+  if (!ok) return null;
+  const row = db.prepare("SELECT email, next_path FROM login_tokens WHERE token_hash = ?").get(hash(token)) as { email: string; next_path: string | null };
   return { email: row.email, next: row.next_path };
 }
 
+/** Only same-site paths. Browsers treat "\\" like "/", so "/\\evil.com" would leave the site. */
 export function safeNext(p: string | null | undefined): string {
-  return p && p.startsWith("/") && !p.startsWith("//") ? p : "/";
+  if (!p || !p.startsWith("/") || p.startsWith("//") || /[\\\x00-\x1f]/.test(p)) return "/";
+  try {
+    const base = new URL("http://app.invalid");
+    const u = new URL(p, base);
+    return u.origin === base.origin ? u.pathname + u.search + u.hash : "/";
+  } catch { return "/"; }
+}
+
+// ---- Sign-in link rate limits ----
+export const LOGIN_LIMITS = { perEmailPerHour: 5, perIpPerHour: 20 };
+/** Records the request and returns false if this email or IP has asked for too many links in the last hour. */
+export function allowLoginRequest(email: string, ip: string | null): boolean {
+  const hourAgo = new Date(Date.now() - 3600000).toISOString();
+  db.prepare("DELETE FROM login_requests WHERE created_at < ?").run(new Date(Date.now() - 86400000).toISOString());
+  const byEmail = (db.prepare("SELECT COUNT(*) AS n FROM login_requests WHERE email = ? AND created_at > ?").get(email, hourAgo) as { n: number }).n;
+  const byIp = ip ? (db.prepare("SELECT COUNT(*) AS n FROM login_requests WHERE ip = ? AND created_at > ?").get(ip, hourAgo) as { n: number }).n : 0;
+  if (byEmail >= LOGIN_LIMITS.perEmailPerHour || byIp >= LOGIN_LIMITS.perIpPerHour) return false;
+  db.prepare("INSERT INTO login_requests (email, ip, created_at) VALUES (?, ?, ?)").run(email, ip, nowIso());
+  return true;
+}
+export function clientIp(req: Request): string | null {
+  return (req.headers.get("x-forwarded-for") || "").split(",")[0].trim() || req.headers.get("x-real-ip") || null;
 }
 export const appUrl = () => (process.env.APP_URL || "http://localhost:3000").replace(/\/$/, "");
 

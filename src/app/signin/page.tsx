@@ -6,7 +6,7 @@ export const metadata = { title: "Sign in" };
 export default async function SignIn({ searchParams }: { searchParams: Promise<{ next?: string; sent?: string; error?: string; dev?: string }> }) {
   const sp = await searchParams;
   const next = safeNext(sp.next);
-  const devLink = devLoginLinksEnabled() && sp.dev?.startsWith(`${appUrl()}/api/auth/verify?token=`) ? sp.dev : null;
+  const devLink = devLoginLinksEnabled() && sp.dev?.startsWith(`${appUrl()}/signin/confirm?token=`) ? sp.dev : null;
   return (
     <div className="container" style={{ maxWidth: 460 }}>
       <div className="card">
@@ -18,6 +18,7 @@ export default async function SignIn({ searchParams }: { searchParams: Promise<{
           </div>
         ) : null}
         {sp.error === "expired" && <div className="notice bad">That link has expired or was already used. Request a new one.</div>}
+        {sp.error === "rate" && <div className="notice bad">Too many sign-in links requested. Please wait an hour, or use the most recent link we sent.</div>}
         {sp.error === "email" && <div className="notice bad">Enter a valid email address.</div>}
         {sp.error === "google" && <div className="notice bad">Google sign-in isn&apos;t available right now. Use an email link instead.</div>}
         <form action="/api/auth/email" method="post">

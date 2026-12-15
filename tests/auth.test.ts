@@ -24,3 +24,14 @@ describe("dev sign-in links", () => {
     expect(devLoginLinksEnabled()).toBe(false);
   });
 });
+
+describe("safeNext", async () => {
+  const { safeNext } = await import("@/lib/auth");
+  it("keeps same-site paths", () => {
+    expect(safeNext("/plan")).toBe("/plan");
+    expect(safeNext("/library/p_1?posted=1#c-2")).toBe("/library/p_1?posted=1#c-2");
+  });
+  it("rejects anything that could leave the site", () => {
+    for (const bad of ["//evil.com", "/\\evil.com", "/\\/evil.com", "https://evil.com", "evil.com", "/\tevil", "", null]) expect(safeNext(bad as string)).toBe("/");
+  });
+});

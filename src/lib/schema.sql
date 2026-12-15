@@ -257,3 +257,12 @@ CREATE TABLE IF NOT EXISTS used_test_tokens (
   attempt_id TEXT NOT NULL REFERENCES attempts(id) ON DELETE CASCADE,
   created_at TEXT NOT NULL
 );
+
+-- Sign-in link requests, for rate limiting (rows older than a day are pruned).
+CREATE TABLE IF NOT EXISTS login_requests (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  email TEXT NOT NULL,
+  ip TEXT,
+  created_at TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_login_requests_email ON login_requests(email, created_at);
