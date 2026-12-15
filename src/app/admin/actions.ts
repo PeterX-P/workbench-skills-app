@@ -133,7 +133,7 @@ export async function publishReleaseAction(_prev: AdminState, form: FormData): P
   const r = await publishRelease(id);
   if (!r.ok) return { error: `Can't publish yet:\n${r.blockers.join("\n")}` };
   revalidatePath("/", "layout");
-  return { ok: `Published. Monthly refresh email sent to ${r.emailed} users.` };
+  return { ok: `Published. Monthly refresh email queued for ${r.queued} users; the hourly email job sends them.` };
 }
 
 // ---------- Moderation ----------

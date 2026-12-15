@@ -12,7 +12,7 @@ npm run dev                       # http://localhost:3000
 npm test                          # scoring, streak and plan-generator unit tests
 ```
 
-Without SMTP, emails go to the server console and **Admin › Email outbox**. Sign-in links are never stored in the outbox. For local testing, set `SHOW_DEV_LOGIN_LINK=1` (only honoured with no `SMTP_URL` and an `APP_URL` on localhost) to see the link on the sign-in page and in the console. Cron: `POST /api/cron/weekly` (weekly) and `POST /api/cron/review-reminders` (hourly), header `Authorization: Bearer $CRON_SECRET`.
+Without SMTP, emails go to the server console and **Admin › Email outbox**. Sign-in links are never stored in the outbox. For local testing, set `SHOW_DEV_LOGIN_LINK=1` (only honoured with no `SMTP_URL` and an `APP_URL` on localhost) to see the link on the sign-in page and in the console. Cron: `POST /api/cron/weekly` (weekly) and `POST /api/cron/review-reminders` (hourly; it also sends a batch of queued emails such as the monthly refresh), header `Authorization: Bearer $CRON_SECRET`. `POST /api/cron/email-queue` sends a batch on demand, e.g. right after publishing a release.
 
 Stack: Next.js 16 (App Router) + TypeScript, SQLite (better-sqlite3), plain CSS with light/dark, nodemailer. Custom magic-link and Google OAuth sign-in.
 

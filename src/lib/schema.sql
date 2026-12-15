@@ -266,3 +266,16 @@ CREATE TABLE IF NOT EXISTS login_requests (
   created_at TEXT NOT NULL
 );
 CREATE INDEX IF NOT EXISTS idx_login_requests_email ON login_requests(email, created_at);
+
+-- Emails waiting to be sent by the cron job (monthly refresh emails are queued when a release is published).
+CREATE TABLE IF NOT EXISTS email_queue (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  kind TEXT NOT NULL,
+  ref_id TEXT,                        -- e.g. the release id
+  status TEXT NOT NULL DEFAULT 'pending', -- pending | sent | failed
+  attempts INTEGER NOT NULL DEFAULT 0,
+  created_at TEXT NOT NULL,
+  sent_at TEXT,
+  UNIQUE (user_id, kind, ref_id)
+);

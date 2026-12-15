@@ -43,4 +43,5 @@ export async function sendEmail(opts: { to: string; kind: string; subject: strin
   }
   db.prepare("INSERT INTO email_outbox (to_email, kind, subject, body, status, created_at) VALUES (?, ?, ?, ?, ?, ?)")
     .run(opts.to, opts.kind, opts.subject, opts.sensitive ? REDACTED_BODY : body, status, nowIso());
+  return status;
 }

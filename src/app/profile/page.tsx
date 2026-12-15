@@ -32,7 +32,7 @@ export default async function ProfilePage() {
       <form action={signOut}><button className="btn">Sign out</button></form>
       <form action={deleteAccount} className="card" style={{ marginTop: 24 }}>
         <h3>Delete account</h3>
-        <p className="small muted">Permanently deletes your account, scores, test history, plan, posts, comments and reactions. This can&apos;t be undone.</p>
+        <p className="small muted">Permanently deletes your account, scores, test history, plan, posts, comments, reactions and our record of emails sent to you. This can&apos;t be undone.</p>
         <label htmlFor="confirm">Type DELETE to confirm</label>
         <input id="confirm" name="confirm" type="text" autoComplete="off" />
         <button className="btn btn-danger" style={{ marginTop: 8 }}>Delete my account and data</button>
