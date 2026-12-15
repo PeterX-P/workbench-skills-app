@@ -5,7 +5,7 @@ import { requireAdmin } from "@/lib/auth";
 import { db, nowIso } from "@/lib/db";
 import { approveItem, findSimilarTestQuestions, getLesson, getQuestion, importContent, mentionsRealStandard, upsertLesson, upsertQuestion, validateLesson, validateQuestion, type LessonInput, type QuestionInput } from "@/lib/content";
 import { DISCIPLINE_IDS } from "@/lib/constants";
-import { currentDraftRelease, ensureRelease, findPlaceholders, publishRelease, saveChangelog } from "@/lib/releases";
+import { currentDraftRelease, ensureRelease, findPlaceholders, getChangelog, publishRelease, saveChangelog } from "@/lib/releases";
 
 export type AdminState = { error?: string; ok?: string; warnings?: string[] } | null;
 
@@ -121,7 +121,8 @@ export async function saveChangelogAction(_prev: AdminState, form: FormData): Pr
   const featured = String(form.get("featured") || "").split(/[\s,]+/).filter(Boolean);
   if (!title || !body.trim()) return { error: "Title and body are required." };
   // Anything mentioning a real code or standard must be reviewed; admins can also flag it themselves.
-  saveChangelog(releaseId, title, body, featured, !!form.get("needs_review") || mentionsRealStandard(title + " " + body));
+  // A flag is only cleared by approving it in the review queue (logged), not by unticking it here.
+  saveChangelog(releaseId, title, body, featured, !!form.get("needs_review") || mentionsRealStandard(title + " " + body) || !!getChangelog(releaseId)?.needs_review);
   revalidatePath(`/admin/releases/${releaseId}`);
   const ph = findPlaceholders(title + "\n" + body);
   return { ok: "Saved.", warnings: ph.length ? [`${ph.length} placeholder(s) still to fill in: ${ph.slice(0, 5).join(", ")}${ph.length > 5 ? "…" : ""}`] : [] };

@@ -130,7 +130,8 @@ function questionFlag(q: QuestionInput) {
 /** Upsert a lesson and its quiz. New items join `releaseId` as drafts; existing items keep status and get a version bump if changed. */
 export function upsertLesson(l: LessonInput, opts: { releaseId: string | null; status?: string }) {
   const existing = db.prepare("SELECT * FROM lessons WHERE id = ?").get(l.id) as Record<string, unknown> | undefined;
-  const flag = lessonFlag(l);
+  // A flag is only ever cleared by an approval in the review queue (which is logged), never by an edit or import.
+  const flag = lessonFlag(l) || (existing?.needs_review ? 1 : 0);
   const fields = {
     area: l.area, level: l.level, title: l.title, concept: l.concept,
     examples: JSON.stringify(l.examples), try_it: l.try_it, pitfalls: JSON.stringify(l.pitfalls),
@@ -151,6 +152,8 @@ export function upsertLesson(l: LessonInput, opts: { releaseId: string | null; s
       db.prepare(`UPDATE lessons SET area=@area, level=@level, title=@title, concept=@concept, examples=@examples, try_it=@try_it,
         pitfalls=@pitfalls, prerequisites=@prerequisites, needs_review=@needs_review, version=version+1, updated_at=@updated_at WHERE id=@id`)
         .run({ id: l.id, ...fields, needs_review: flag, updated_at: now });
+    } else if (flag && !existing.needs_review) {
+      db.prepare("UPDATE lessons SET needs_review = 1, updated_at = ? WHERE id = ?").run(now, l.id);
     }
   }
   // Quiz questions: keep stable ids (lessonId-q1..) so review records survive edits.
@@ -162,7 +165,8 @@ export function upsertLesson(l: LessonInput, opts: { releaseId: string | null; s
 
 export function upsertQuestion(q: QuestionInput, opts: { releaseId: string | null; status?: string }) {
   const existing = db.prepare("SELECT * FROM questions WHERE id = ?").get(q.id) as Record<string, unknown> | undefined;
-  const flag = questionFlag(q);
+  // A flag is only ever cleared by an approval in the review queue (which is logged), never by an edit or import.
+  const flag = questionFlag(q) || (existing?.needs_review ? 1 : 0);
   const fields = {
     area: q.area, difficulty: q.difficulty, disciplines: JSON.stringify(q.disciplines), topic: q.topic, text: q.text,
     options: JSON.stringify(q.options), correct: q.correct, explanation: q.explanation, linked_lesson_id: q.linked_lesson_id,
@@ -179,6 +183,8 @@ export function upsertQuestion(q: QuestionInput, opts: { releaseId: string | nul
       db.prepare(`UPDATE questions SET area=@area, difficulty=@difficulty, disciplines=@disciplines, topic=@topic, text=@text, options=@options,
         correct=@correct, explanation=@explanation, linked_lesson_id=@linked_lesson_id, needs_review=@needs_review, version=version+1, updated_at=@updated_at WHERE id=@id`)
         .run({ id: q.id, ...fields, needs_review: flag, updated_at: now });
+    } else if (flag && !existing.needs_review) {
+      db.prepare("UPDATE questions SET needs_review = 1, updated_at = ? WHERE id = ?").run(now, q.id);
     }
   }
 }

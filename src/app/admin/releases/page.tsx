@@ -1,10 +1,12 @@
+import { requireAdmin } from "@/lib/auth";
 import Link from "next/link";
 import { listReleases } from "@/lib/releases";
 import { createRelease } from "../actions";
 
 export const metadata = { title: "Admin · Releases" };
 
-export default function Releases() {
+export default async function Releases() {
+  await requireAdmin(); // checked here as well as in the layout, which Next.js may not re-run on navigation
   const rels = listReleases();
   return (
     <div>

@@ -1,3 +1,4 @@
+import { requireAdmin } from "@/lib/auth";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import { getChangelog, getRelease, publishBlockers, releaseItems } from "@/lib/releases";
@@ -7,6 +8,7 @@ import ChangelogView from "@/components/ChangelogView";
 import { areaShort } from "@/lib/constants";
 
 export default async function ReleasePage({ params }: { params: Promise<{ id: string }> }) {
+  await requireAdmin(); // checked here as well as in the layout, which Next.js may not re-run on navigation
   const { id } = await params;
   const rel = getRelease(id);
   if (!rel) notFound();
@@ -24,7 +26,7 @@ export default async function ReleasePage({ params }: { params: Promise<{ id: st
           <label>Body <span className="hint">(Markdown: ## headings, - lists, **bold**, [links](https://…). Fill every [placeholder] before publishing.)</span></label>
           <textarea name="body" defaultValue={cl?.body} style={{ minHeight: 320, fontFamily: "var(--mono)" }} required />
           <label>Featured use-case post ids <span className="hint">(comma separated)</span></label><input name="featured" type="text" defaultValue={cl?.featured_post_ids.join(", ")} />
-          <label className="check" style={{ marginTop: 12 }}><input type="checkbox" name="needs_review" defaultChecked={!!cl?.needs_review} /> Needs review</label>
+          <label className="check" style={{ marginTop: 12 }}><input type="checkbox" name="needs_review" defaultChecked={!!cl?.needs_review} disabled={!!cl?.needs_review} /> Needs review {cl?.needs_review ? "(clear it by approving the item in the review queue)" : "(auto-set when a real code or standard is mentioned)"}</label>
         </AdminForm>
       )}
       <div className="card">

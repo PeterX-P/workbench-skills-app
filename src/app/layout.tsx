@@ -3,8 +3,8 @@ import type { Metadata, Viewport } from "next";
 import Link from "next/link";
 import { APP_NAME } from "@/lib/constants";
 import { currentUser } from "@/lib/auth";
-import { db } from "@/lib/db";
-import { localDay } from "@/lib/time";
+import { recordVisit } from "@/lib/visits";
+import VisitPing from "@/components/VisitPing";
 import ThemeToggle from "@/components/ThemeToggle";
 import AnonClaim from "@/components/AnonClaim";
 
@@ -15,11 +15,7 @@ const themeScript = `try{var t=localStorage.getItem('theme');if(t)document.docum
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const user = await currentUser();
-  if (user) {
-    db.prepare("INSERT OR IGNORE INTO page_visits (user_id, day) VALUES (?, ?)").run(user.id, new Date().toISOString().slice(0, 10));
-    const today = localDay(user.timezone);
-    if (user.last_visit_day !== today) db.prepare("UPDATE users SET last_visit_day = ? WHERE id = ?").run(today, user.id);
-  }
+  if (user) recordVisit(user);
   return (
     <html lang="en" suppressHydrationWarning>
       <head><script dangerouslySetInnerHTML={{ __html: themeScript }} /></head>
@@ -44,6 +40,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           {APP_NAME} is free. We never sell your data. <Link href="/privacy">Privacy</Link>
         </footer>
         <AnonClaim signedIn={!!user} needsOnboarding={!!user && !user.onboarded} />
+        {user ? <VisitPing /> : null}
       </body>
     </html>
   );
