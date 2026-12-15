@@ -310,7 +310,7 @@
       "'Describe the physical model first: supports, loads, operating case and what is neglected.'",
       "'Cite a textbook or handbook source for each formula you use in the calculation.'"
      ],
-     "correct": 3,
+     "correct": 2,
      "explanation": "A plain-language model description lets you compare the AI's problem with your real system."
     },
     {
@@ -417,15 +417,15 @@
     "general"
    ],
    "topic": "Order-of-magnitude check on a mass",
-   "text": "An assistant estimates that a cylindrical storage tank, 1.2 m in diameter and 1.8 m tall, full of water, holds about 204 kg of water. What is the best quick judgment?",
+   "text": "An assistant estimates that a cylindrical storage tank, 4 ft in diameter and 6 ft tall, full of water, holds about 470 lb of water. What is the best quick judgment?",
    "options": [
-    "About ten times too low: π/4 × 1.2² × 1.8 ≈ 2.0 m³, so about 2,000 kg",
-    "Plausible: water is light, and 204 kg is typical for a tank of this size",
+    "About ten times too low: π/4 × 4² × 6 ≈ 75 ft³, at 62.4 lb/ft³ about 4,700 lb",
+    "Plausible: water is light, and 470 lb is typical for a tank of this size",
     "About right if the tank wall is steel, since the stated mass includes the shell",
-    "About ten times too high: the volume is nearer 0.2 m³, so about 20 kg"
+    "About ten times too high: the volume is nearer 7.5 ft³, so about 47 lb"
    ],
    "correct": 0,
-   "explanation": "A 30-second estimate (about 2 m³ × 1,000 kg/m³) shows the answer is an order of magnitude off, so the calculation must be traced before anything else.",
+   "explanation": "A 30-second estimate (about 75 ft³ × 62.4 lb/ft³) shows the answer is an order of magnitude off, so the calculation must be traced before anything else.",
    "linked_lesson_id": "verifying-f2"
   },
   {

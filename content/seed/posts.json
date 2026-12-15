@@ -1,70 +1,122 @@
 {
-  "posts": [
-    {
-      "id": "example-mechanical-fatigue-csv", "discipline": "mechanical", "areas": ["agents", "verifying"],
-      "title": "Example: Summarizing 300 fatigue-test files with an AI-written script",
-      "task": "Pull cycles-to-failure, peak load (kN) and failure location for 300 fatigue specimens, each logged as its own CSV file by the test rig, into one table for the test report.",
-      "tools": "A chat assistant with code execution to draft the script; Python 3 with pandas to run it locally.",
-      "workflow": "1. Pasted the header and 20 rows of one representative file (no customer or part identifiers) and described the columns and units.\n2. Prompt:\n```\nWrite a Python script that reads every CSV in a folder. Each file has columns time_s, load_kN, cycles. For each file, report: file name, max cycles, peak load in kN, and whether the last 100 rows show load below 10% of peak (specimen failed). Validate that the three columns exist and units are as named; log any file that fails validation with a reason instead of skipping it silently. Print a summary: files processed, files failed, min/max peak load.\n```\n3. Ran it on 5 files and checked them against values read manually in our plotting tool.\n4. Ran it on all 300 files. 7 failed validation (older firmware wrote load in lbf); handled those with a separate conversion after checking with the lab.",
-      "result": "One table for all 300 specimens, with a list of the 7 files that needed manual handling. The 5-file hand check matched exactly.",
-      "time_before_min": 480, "time_after_min": 75,
-      "watch_out": "The first draft of the script silently skipped files with a different column order. Asking explicitly for a failure log with reasons caught it. Always check the summary counts against the number of files in the folder."
-    },
-    {
-      "id": "example-electrical-cable-schedule", "discipline": "electrical", "areas": ["verifying", "prompting"],
-      "title": "Example: Cross-checking a cable schedule against the single-line diagram",
-      "task": "Check a 220-row cable schedule for inconsistencies with the single-line diagram: conductor sizes, protective device ratings and tags that don't match.",
-      "tools": "A long-context model in our company-approved AI workspace; a spreadsheet for the final comparison.",
-      "workflow": "1. Exported the cable schedule to CSV and the SLD device list to a second CSV (both internal project documents, so only the approved workspace was used).\n2. Asked the model to output a JSON list of mismatches with fields: cable_tag, field, schedule_value, sld_value, row_number. Instructed it to report 'not found' rather than guess when a tag is missing from one list.\n3. Loaded the JSON into a spreadsheet and verified every reported mismatch against the source documents.\n4. Seeded three known errors in a copy of the schedule to test whether the check found them (it found all three).",
-      "result": "Found 11 real mismatches (2 undersized conductors against the device rating, 9 tag typos) and 3 false alarms caused by an abbreviation difference.",
-      "time_before_min": 300, "time_after_min": 90,
-      "watch_out": "Treat the output as a list of leads, not a verdict. Every flagged item still needs checking against the documents, and the seeded-error test is what gave us confidence that misses were unlikely."
-    },
-    {
-      "id": "example-civil-rfi-drafts", "discipline": "civil", "areas": ["workflow", "prompting"],
-      "title": "Example: First drafts of routine RFI responses",
-      "task": "Speed up responses to routine contractor RFIs that point to existing details or specification sections, without changing the design.",
-      "tools": "A chat assistant in the firm's approved workspace; our RFI template.",
-      "workflow": "1. For each RFI, gave the assistant the RFI text, the referenced drawing sheet numbers and the relevant specification section text (current revision only), plus two past responses as format examples.\n2. Prompt asked for a draft response that cites only the documents provided, flags any question that would need a design change, and lists anything it couldn't answer from the documents.\n3. The engineer reviewed each draft against the documents and edited before sending. Any RFI flagged as a possible design change went to the engineer of record without a draft.",
-      "result": "Routine RFIs went from about 50 minutes each to about 20 minutes each including review, measured over 20 RFIs before and after.",
-      "time_before_min": 50, "time_after_min": 20,
-      "watch_out": "Early on, a draft quoted a superseded detail because an old revision was in the folder we pasted from. Only give the current revision. Never let a draft decide a design question."
-    },
-    {
-      "id": "example-chemical-shift-logs", "discipline": "chemical", "areas": ["tools", "workflow"],
-      "title": "Example: Finding recurring upsets in a month of shift logs",
-      "task": "Find patterns in recurring upsets on a distillation column from a month of free-text shift logs and alarm summaries.",
-      "tools": "A long-context model in the company's approved workspace; historian trend exports for checking.",
-      "workflow": "1. Combined 31 days of shift logs into one document with dates and shift labels (internal data, approved workspace only).\n2. Asked the model to list every upset event with date, shift, described symptom and operator action, quoting the log sentence for each.\n3. Asked it to group events by likely cause and count them, marking any grouping that was an inference rather than stated in the logs.\n4. Checked the top two groups against historian trends (reflux flow, top temperature in °C) for the same timestamps.",
-      "result": "Two recurring patterns emerged: reflux drum level swings after feed changes (9 events) and a reboiler steam control issue during shift changes (5 events). Both were confirmed in the trends and led to a control tuning review.",
-      "time_before_min": null, "time_after_min": 120,
-      "watch_out": "The model's cause groupings are hypotheses. One proposed grouping didn't hold up against the trend data. Requiring quoted log sentences made it easy to check each event."
-    },
-    {
-      "id": "example-industrial-downtime", "discipline": "industrial", "areas": ["tools", "agents"],
-      "title": "Example: Classifying a year of downtime notes by cause",
-      "task": "Classify about 9,000 free-text downtime notes from a packaging line into 8 cause categories for a Pareto chart.",
-      "tools": "A small, fast model via our approved internal integration for the batch; a stronger model for ambiguous notes; a spreadsheet for the Pareto.",
-      "workflow": "1. Hand-labeled 200 notes to create a check set.\n2. Ran the small model and the stronger model on the 200: agreement with my labels was 93% and 95%.\n3. Chose the small model for the full batch, with a rule: if two runs disagree, or the note mentions safety, send it to the stronger model and then to me.\n4. About 6% of notes escalated. I reviewed those and a random 100 of the rest.",
-      "result": "A Pareto chart of downtime causes for the year, with label quality measured on the check set. Changeovers and film splices accounted for most lost minutes.",
-      "time_before_min": 1200, "time_after_min": 240,
-      "watch_out": "Notes written in shorthand by one shift were often misclassified; adding five examples of that shorthand to the prompt helped. Re-check the 200-item set if you change the model or prompt."
-    },
-    {
-      "id": "example-software-test-coverage", "discipline": "software", "areas": ["agents", "verifying"],
-      "title": "Example: Adding tests to a legacy unit-conversion module with a coding agent",
-      "task": "Add meaningful tests to an untested legacy module that converts engineering units in a data-acquisition service, before refactoring it.",
-      "tools": "A coding agent with repository access on a branch; the existing CI pipeline.",
-      "workflow": "1. Asked the agent to list every public function and the conversions each performs.\n2. Wrote the expected values myself for a set of reference cases (for example 14.5 psi ≈ 100 kPa, 0 °C = 32 °F, 1 in = 25.4 mm) and asked the agent to write tests using those values, plus edge cases (zero, negative temperatures, invalid unit strings).\n3. Rejected the agent's first batch of tests because their expected values came from running the code; asked it to use only my reference values.\n4. The new tests exposed one real bug: a function returned Pa where its name said kPa.",
-      "result": "38 tests with independently sourced expected values, one bug fixed, and a safe base for the refactor.",
-      "time_before_min": 360, "time_after_min": 120,
-      "watch_out": "Tests whose expected values are generated by the code under test can't find bugs. Supply the reference values yourself."
-    }
-  ],
-  "changelog": {
-    "release_slug": "2026-12",
-    "title": "What changed this month: December 2026",
-    "body": "> TEMPLATE: replace every [bracketed placeholder] below before publishing. Do not publish news, releases or product facts that haven't been checked against an official source.\n\n## What changed in AI that matters for engineers\n\n- **[New capability 1: what changed and why it matters for engineers]**. [One or two sentences on a concrete engineering task it affects, with a link to the official announcement.]\n- **[New capability 2: what changed and why it matters for engineers]**. [Concrete engineering impact, with a link to the official source.]\n- **[Change in tool pricing, limits or data terms, if any]**. [What engineers should check in their own account or company policy.]\n\n## What this means in practice\n\n[Two or three sentences of practical advice: which workflows to re-test, what to watch out for.]\n\n## New this month in the test and lessons\n\n- [N] new test questions in [skill area or areas], covering [topic].\n- New lessons: [Lesson title 1], [Lesson title 2].\n- Retired: [any retired questions or lessons, and why].\n\n## Featured community use cases\n\n- [Use case title 1], from a [discipline] engineer: [one line on why it's worth reading].\n- [Use case title 2], from a [discipline] engineer: [one line].\n\n[Closing line inviting readers to refresh their AIQ score.]",
-    "featured_post_ids": []
+ "posts": [
+  {
+   "id": "example-mechanical-fatigue-csv",
+   "discipline": "mechanical",
+   "areas": [
+    "agents",
+    "verifying"
+   ],
+   "title": "Example: Summarizing 300 fatigue-test files with an AI-written script",
+   "task": "Pull cycles-to-failure, peak load (kN) and failure location for 300 fatigue specimens, each logged as its own CSV file by the test rig, into one table for the test report.",
+   "tools": "A chat assistant with code execution to draft the script; Python 3 with pandas to run it locally.",
+   "workflow": "1. Pasted the header and 20 rows of one representative file (no customer or part identifiers) and described the columns and units.\n2. Prompt:\n```\nWrite a Python script that reads every CSV in a folder. Each file has columns time_s, load_kN, cycles. For each file, report: file name, max cycles, peak load in kN, and whether the last 100 rows show load below 10% of peak (specimen failed). Validate that the three columns exist and units are as named; log any file that fails validation with a reason instead of skipping it silently. Print a summary: files processed, files failed, min/max peak load.\n```\n3. Ran it on 5 files and checked them against values read manually in our plotting tool.\n4. Ran it on all 300 files. 7 failed validation (older firmware wrote load in lbf); handled those with a separate conversion after checking with the lab.",
+   "result": "One table for all 300 specimens, with a list of the 7 files that needed manual handling. The 5-file hand check matched exactly.",
+   "time_before_min": 480,
+   "time_after_min": 75,
+   "watch_out": "The first draft of the script silently skipped files with a different column order. Asking explicitly for a failure log with reasons caught it. Always check the summary counts against the number of files in the folder."
+  },
+  {
+   "id": "example-electrical-cable-schedule",
+   "discipline": "electrical",
+   "areas": [
+    "verifying",
+    "prompting"
+   ],
+   "title": "Example: Cross-checking a cable schedule against the single-line diagram",
+   "task": "Check a 220-row cable schedule for inconsistencies with the single-line diagram: conductor sizes, protective device ratings and tags that don't match.",
+   "tools": "A long-context model in our company-approved AI workspace; a spreadsheet for the final comparison.",
+   "workflow": "1. Exported the cable schedule to CSV and the SLD device list to a second CSV (both internal project documents, so only the approved workspace was used).\n2. Asked the model to output a JSON list of mismatches with fields: cable_tag, field, schedule_value, sld_value, row_number. Instructed it to report 'not found' rather than guess when a tag is missing from one list.\n3. Loaded the JSON into a spreadsheet and verified every reported mismatch against the source documents.\n4. Seeded three known errors in a copy of the schedule to test whether the check found them (it found all three).",
+   "result": "Found 11 real mismatches (2 undersized conductors against the device rating, 9 tag typos) and 3 false alarms caused by an abbreviation difference.",
+   "time_before_min": 300,
+   "time_after_min": 90,
+   "watch_out": "Treat the output as a list of leads, not a verdict. Every flagged item still needs checking against the documents, and the seeded-error test is what gave us confidence that misses were unlikely."
+  },
+  {
+   "id": "example-civil-rfi-drafts",
+   "discipline": "civil",
+   "areas": [
+    "workflow",
+    "prompting"
+   ],
+   "title": "Example: First drafts of routine RFI responses",
+   "task": "Speed up responses to routine contractor RFIs that point to existing details or specification sections, without changing the design.",
+   "tools": "A chat assistant in the firm's approved workspace; our RFI template.",
+   "workflow": "1. For each RFI, gave the assistant the RFI text, the referenced drawing sheet numbers and the relevant specification section text (current revision only), plus two past responses as format examples.\n2. Prompt asked for a draft response that cites only the documents provided, flags any question that would need a design change, and lists anything it couldn't answer from the documents.\n3. The engineer reviewed each draft against the documents and edited before sending. Any RFI flagged as a possible design change went to the engineer of record without a draft.",
+   "result": "Routine RFIs went from about 50 minutes each to about 20 minutes each including review, measured over 20 RFIs before and after.",
+   "time_before_min": 50,
+   "time_after_min": 20,
+   "watch_out": "Early on, a draft quoted a superseded detail because an old revision was in the folder we pasted from. Only give the current revision. Never let a draft decide a design question."
+  },
+  {
+   "id": "example-chemical-shift-logs",
+   "discipline": "chemical",
+   "areas": [
+    "tools",
+    "workflow"
+   ],
+   "title": "Example: Finding recurring upsets in a month of shift logs",
+   "task": "Find patterns in recurring upsets on a distillation column from a month of free-text shift logs and alarm summaries.",
+   "tools": "A long-context model in the company's approved workspace; historian trend exports for checking.",
+   "workflow": "1. Combined 31 days of shift logs into one document with dates and shift labels (internal data, approved workspace only).\n2. Asked the model to list every upset event with date, shift, described symptom and operator action, quoting the log sentence for each.\n3. Asked it to group events by likely cause and count them, marking any grouping that was an inference rather than stated in the logs.\n4. Checked the top two groups against historian trends (reflux flow, top temperature in °C) for the same timestamps.",
+   "result": "Two recurring patterns emerged: reflux drum level swings after feed changes (9 events) and a reboiler steam control issue during shift changes (5 events). Both were confirmed in the trends and led to a control tuning review.",
+   "time_before_min": null,
+   "time_after_min": 120,
+   "watch_out": "The model's cause groupings are hypotheses. One proposed grouping didn't hold up against the trend data. Requiring quoted log sentences made it easy to check each event."
+  },
+  {
+   "id": "example-industrial-downtime",
+   "discipline": "industrial",
+   "areas": [
+    "tools",
+    "agents"
+   ],
+   "title": "Example: Classifying a year of downtime notes by cause",
+   "task": "Classify about 9,000 free-text downtime notes from a packaging line into 8 cause categories for a Pareto chart.",
+   "tools": "A small, fast model via our approved internal integration for the batch; a stronger model for ambiguous notes; a spreadsheet for the Pareto.",
+   "workflow": "1. Hand-labeled 200 notes to create a check set.\n2. Ran the small model and the stronger model on the 200: agreement with my labels was 93% and 95%.\n3. Chose the small model for the full batch, with a rule: if two runs disagree, or the note mentions safety, send it to the stronger model and then to me.\n4. About 6% of notes escalated. I reviewed those and a random 100 of the rest.",
+   "result": "A Pareto chart of downtime causes for the year, with label quality measured on the check set. Changeovers and film splices accounted for most lost minutes.",
+   "time_before_min": 1200,
+   "time_after_min": 240,
+   "watch_out": "Notes written in shorthand by one shift were often misclassified; adding five examples of that shorthand to the prompt helped. Re-check the 200-item set if you change the model or prompt."
+  },
+  {
+   "id": "example-software-test-coverage",
+   "discipline": "software",
+   "areas": [
+    "agents",
+    "verifying"
+   ],
+   "title": "Example: Adding tests to a legacy unit-conversion module with a coding agent",
+   "task": "Add meaningful tests to an untested legacy module that converts engineering units in a data-acquisition service, before refactoring it.",
+   "tools": "A coding agent with repository access on a branch; the existing CI pipeline.",
+   "workflow": "1. Asked the agent to list every public function and the conversions each performs.\n2. Wrote the expected values myself for a set of reference cases (for example 14.5 psi ≈ 100 kPa, 0 °C = 32 °F, 1 in = 25.4 mm) and asked the agent to write tests using those values, plus edge cases (zero, negative temperatures, invalid unit strings).\n3. Rejected the agent's first batch of tests because their expected values came from running the code; asked it to use only my reference values.\n4. The new tests exposed one real bug: a function returned Pa where its name said kPa.",
+   "result": "38 tests with independently sourced expected values, one bug fixed, and a safe base for the refactor.",
+   "time_before_min": 360,
+   "time_after_min": 120,
+   "watch_out": "Tests whose expected values are generated by the code under test can't find bugs. Supply the reference values yourself."
+  },
+  {
+   "id": "example-aerospace-fastener-substitution",
+   "discipline": "aerospace",
+   "areas": [
+    "prompting",
+    "verifying"
+   ],
+   "title": "Example: Pre-screening fastener substitution requests against the approved parts list",
+   "task": "Check about 60 shop requests a month to substitute one fastener part number for another (shortages, obsolete parts) against our approved-substitutes table, and draft the reply for each, before an engineer signs off.",
+   "tools": "Our company-approved AI workspace (no export-controlled or customer data goes in); a spreadsheet lookup for the actual table check.",
+   "workflow": "1. Exported the month's requests as a table: requested part, proposed substitute, assembly, reason. Removed program names and drawing numbers first.\n2. A spreadsheet lookup marks each pair as listed, listed with conditions, or not listed in the approved-substitutes table. The AI never decides approval.\n3. Prompt for the drafting step:\n```\nFor each row, draft a two-line reply to the shop. Use only the 'status' and 'conditions' columns; do not add engineering reasons of your own. If status is 'not listed', say it needs an engineering disposition and list what the engineer will need: grip length, material, finish, strength (ksi) and installation torque (in-lb) of both parts. Output a table with the row ID and the draft reply.\n```\n4. An engineer reviews every 'not listed' row and a sample of the rest, then sends the replies.",
+   "result": "Replies go out in one batch a day instead of one by one. Engineering time goes to the 8–12 requests a month that really need a disposition, not to the ones the table already answers.",
+   "time_before_min": 600,
+   "time_after_min": 180,
+   "watch_out": "In the first trial, without the 'use only these columns' rule, the model wrote plausible reasons why two substitutes were 'equivalent'. One had a different finish. Keep the approval decision in the lookup and with the engineer, and keep anything export-controlled out of the AI tool entirely."
   }
+ ],
+ "changelog": {
+  "release_slug": "2026-12",
+  "title": "What changed this month: December 2026",
+  "body": "> TEMPLATE: replace every [bracketed placeholder] below before publishing. Do not publish news, releases or product facts that haven't been checked against an official source.\n\n## What changed in AI that matters for engineers\n\n- **[New capability 1: what changed and why it matters for engineers]**. [One or two sentences on a concrete engineering task it affects, with a link to the official announcement.]\n- **[New capability 2: what changed and why it matters for engineers]**. [Concrete engineering impact, with a link to the official source.]\n- **[Change in tool pricing, limits or data terms, if any]**. [What engineers should check in their own account or company policy.]\n\n## What this means in practice\n\n[Two or three sentences of practical advice: which workflows to re-test, what to watch out for.]\n\n## New this month in the test and lessons\n\n- [N] new test questions in [skill area or areas], covering [topic].\n- New lessons: [Lesson title 1], [Lesson title 2].\n- Retired: [any retired questions or lessons, and why].\n\n## Featured community use cases\n\n- [Use case title 1], from a [discipline] engineer: [one line on why it's worth reading].\n- [Use case title 2], from a [discipline] engineer: [one line].\n\n[Closing line inviting readers to refresh their AIQ score.]",
+  "featured_post_ids": []
+ }
 }

@@ -99,7 +99,7 @@
       "'Build a spreadsheet layout for I using the parallel-axis formula, and work one section by hand.'",
       "'Estimate I for each section to two significant figures, and say which ones are close to the limit.'"
      ],
-     "correct": 0,
+     "correct": 2,
      "explanation": "Without code execution, have the assistant write the formula or script and run it yourself. One hand-worked section lets you confirm the setup."
     },
     {
@@ -110,7 +110,7 @@
       "That the inputs, units and formula it used match your data and the method you intended",
       "Only the number of decimal places, since rounding is the main source of error in executed code"
      ],
-     "correct": 3,
+     "correct": 2,
      "explanation": "Code that runs can still compute the wrong thing. Check the inputs, units and formula, then the output."
     },
     {
@@ -189,7 +189,7 @@
       "Try a cheaper, faster model on a sample of recent minutes and switch if the quality holds",
       "Ask the expensive model to write shorter minutes, which cuts output tokens and lowers the bill"
      ],
-     "correct": 3,
+     "correct": 2,
      "explanation": "Tidying minutes is a low-stakes, well-defined task. Check a cheaper model on real samples; if quality holds, the savings are free."
     },
     {

@@ -378,7 +378,7 @@
       "The name of the colleague who first suggested the idea"
      ],
      "correct": 3,
-     "explanation": "Purpose, test cases and the tested model make a template reliable; formatting preferences don't."
+     "explanation": "Purpose, placeholders, test cases and the tested model make a template reliable and maintainable; who first suggested it doesn't change how it behaves."
     },
     {
      "text": "Your AI vendor updates the model your templates use. What is the right response?",

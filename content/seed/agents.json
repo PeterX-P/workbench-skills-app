@@ -496,7 +496,7 @@
     "industrial"
    ],
    "topic": "AI-written CAD macro for variants",
-   "text": "You ask AI to write a CAD macro that generates 40 sheet-metal bracket variants from a parameter table (flange length 30–90 mm, hole diameter 6.6–11 mm). What is the best way to proceed?",
+   "text": "You ask AI to write a CAD macro that generates 40 sheet-metal bracket variants from a parameter table (flange length 1.25–3.5 in, hole diameter 0.26–0.43 in). What is the best way to proceed?",
    "options": [
     "Run it for one variant, measure key dimensions and check units and template defaults, then the rest",
     "Run the macro on all 40 variants, then have the shop flag any part that doesn't fit during assembly",

@@ -258,15 +258,15 @@
      "explanation": "A seeded error tests the review itself, not just the output."
     },
     {
-     "text": "AI drafts welding inspection reports from inspectors' notes. Where should the reviewer spend most of their time?",
+     "text": "AI drafts welding inspection reports from inspectors' notes. Which part must the inspector of record confirm personally before signing, whatever else is sampled?",
      "options": [
-      "Checking every reject and a sample of accepts against the notes and measurements",
-      "Reading the whole report once for flow, grammar and consistent terminology",
-      "Checking that each report matches the template and has every section filled in",
-      "Comparing the report's length and level of detail with previous reports"
+      "The accept or reject call for each weld, against the code limits and their own measurements",
+      "The summary paragraph's wording and tone, since the client reads that section most closely",
+      "The photo captions and the photo order, so each photo sits next to the weld it shows",
+      "The scope and method sections, to confirm they match the template the client approved"
      ],
      "correct": 0,
-     "explanation": "Errors that matter sit in the accept/reject decisions and the measured values. Polished prose invites skimming."
+     "explanation": "The accept/reject decision carries the engineering judgment and the liability, so it stays with the person who signs. Wording, captions and template sections are low-risk and can be sampled."
     }
    ]
   },
@@ -506,7 +506,7 @@
     "Checking every 'fail' and a sample of 'pass' entries against the notes: values, units and the call",
     "Checking that every entry matches the log template, since format errors cause rejected submittals"
    ],
-   "correct": 3,
+   "correct": 2,
    "explanation": "Errors that matter are in values, units and pass/fail decisions. Targeted tracing to the source catches them; skimming polished text doesn't.",
    "linked_lesson_id": "workflow-p2"
   },
