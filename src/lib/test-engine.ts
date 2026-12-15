@@ -71,7 +71,11 @@ export function nextQuestion(spec: TestSpec, userId: string | null): { done: tru
   }
   if (!chosen) return { done: true };
   const q = live.find((x) => x.id === chosen!.id)!;
-  return { done: false, index: spec.answers.length, total, question: { id: q.id, area: q.area, areaName: areaName(q.area), text: q.text, options: q.options } };
+  return { done: false, index: spec.answers.length, total, question: publicQuestion(q) };
+}
+
+export function publicQuestion(q: Question): PublicQuestion {
+  return { id: q.id, area: q.area, areaName: areaName(q.area), text: q.text, options: q.options };
 }
 
 export type AreaResult = { area: string; theta: number; se: number; score: number; sePoints: number; answered: number; correct: number };
@@ -100,21 +104,29 @@ export function scoreTest(spec: { kind: TestKind; area?: string | null; answers:
 }
 
 /** Save a finished test (also used when anonymous results are attached to a new account). */
-export function persistAttempt(userId: string, spec: { kind: TestKind; area?: string | null; answers: Answer[]; startedAt?: string; completedAt?: string }): { attemptId: string; result: TestResult } {
+export function persistAttempt(userId: string, spec: { kind: TestKind; area?: string | null; answers: Answer[]; startedAt?: string; completedAt?: string; tokenSig?: string }): { attemptId: string; result: TestResult } {
   const result = scoreTest(spec);
+  if (spec.tokenSig) {
+    const used = db.prepare("SELECT attempt_id FROM used_test_tokens WHERE sig = ?").get(spec.tokenSig) as { attempt_id: string } | undefined;
+    if (used) return { attemptId: used.attempt_id, result };
+  }
   const attemptId = newId("att_");
   const completedAt = spec.completedAt || nowIso();
   db.transaction(() => {
     db.prepare("INSERT INTO attempts (id, user_id, kind, area, started_at, completed_at) VALUES (?, ?, ?, ?, ?, ?)")
       .run(attemptId, userId, spec.kind, spec.area ?? null, spec.startedAt || completedAt, completedAt);
     const insResp = db.prepare("INSERT INTO responses (user_id, attempt_id, question_id, question_version, difficulty_at_time, choice, correct, time_ms, answered_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)");
+    const logged = new Set<string>();
     for (const a of spec.answers) {
       const q = getQuestion(a.qid);
-      if (!q) continue;
+      // One response per question, and only for the retake's own area (matches what scoreTest counts).
+      if (!q || logged.has(q.id) || (spec.kind === "retake" && q.area !== spec.area)) continue;
+      logged.add(q.id);
       insResp.run(userId, attemptId, q.id, q.version, q.difficulty, a.choice, a.choice === q.correct ? 1 : 0, a.ms ?? null, a.at || completedAt);
     }
     const insScore = db.prepare("INSERT INTO area_scores (user_id, attempt_id, area, theta, se, score, se_points, tested_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)");
     for (const r of result.areas) insScore.run(userId, attemptId, r.area, r.theta, r.se, r.score, r.sePoints, completedAt);
+    if (spec.tokenSig) db.prepare("INSERT INTO used_test_tokens (sig, attempt_id, created_at) VALUES (?, ?, ?)").run(spec.tokenSig, attemptId, nowIso());
     const latest = latestAreaScoreRows(userId);
     db.prepare("UPDATE attempts SET overall_score = ? WHERE id = ?").run(latest.length ? overallScore(latest.map((l) => l.score)) : null, attemptId);
   })();

@@ -22,7 +22,7 @@ export default function TestRunner({ kind, area, areaName, signedIn, total }: Pr
     if (t && !t.finishedAt && t.kind === kind && t.area === area) { setTest(t); }
   }, [kind, area]);
 
-  const body = (t: StoredTest) => JSON.stringify({ kind: t.kind, area: t.area, seed: t.id, answers: t.answers, startedAt: t.startedAt, finishedAt: t.finishedAt });
+  const body = (t: StoredTest) => JSON.stringify({ kind: t.kind, area: t.area, answers: t.answers, token: t.token });
 
   const finish = useCallback(async (t: StoredTest) => {
     const done = { ...t, finishedAt: new Date().toISOString() };
@@ -39,8 +39,11 @@ export default function TestRunner({ kind, area, areaName, signedIn, total }: Pr
     try {
       const res = await fetch("/api/test/next", { method: "POST", headers: { "content-type": "application/json" }, body: body(t) });
       const data = await res.json();
+      if (res.status === 409) { clearTest(); setTest(null); setStarted(false); throw new Error(data.error); }
       if (!res.ok) throw new Error(data.error || "Something went wrong");
-      if (data.done) { await finish(t); return; }
+      const withToken = { ...t, token: data.token as string };
+      saveTest(withToken); setTest(withToken);
+      if (data.done) { await finish(withToken); return; }
       setQ(data.question); setIdx(data.index); setChoice(null); shownAt.current = Date.now();
       window.scrollTo({ top: 0 });
     } catch (e) { setErr((e as Error).message); }

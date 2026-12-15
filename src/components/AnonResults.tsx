@@ -11,7 +11,7 @@ export default function AnonResults() {
   useEffect(() => {
     const t = loadTest();
     if (!t || !t.finishedAt || t.kind !== "full") { setData("none"); return; }
-    fetch("/api/test/score", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ kind: "full", seed: t.id, answers: t.answers }) })
+    fetch("/api/test/score", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ kind: "full", answers: t.answers, token: t.token }) })
       .then((r) => r.json())
       .then(({ result }: { result: TestResult }) => {
         const asOf = new Date(t.finishedAt!).toLocaleDateString("en-US", { month: "long", year: "numeric" });

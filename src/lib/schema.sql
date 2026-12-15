@@ -244,3 +244,16 @@ CREATE TABLE IF NOT EXISTS page_visits (
   day TEXT NOT NULL,                  -- UTC day, for WAU/retention
   PRIMARY KEY (user_id, day)
 );
+
+-- Server-side settings, e.g. the secret that signs test tokens (generated on first use).
+CREATE TABLE IF NOT EXISTS app_settings (
+  key TEXT PRIMARY KEY,
+  value TEXT NOT NULL
+);
+
+-- Each finished test token is saved once, so a retried or repeated finish/claim returns the same attempt.
+CREATE TABLE IF NOT EXISTS used_test_tokens (
+  sig TEXT PRIMARY KEY,
+  attempt_id TEXT NOT NULL REFERENCES attempts(id) ON DELETE CASCADE,
+  created_at TEXT NOT NULL
+);
